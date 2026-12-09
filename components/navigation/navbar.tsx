@@ -75,8 +75,7 @@ const services = [
 const navLinkBase =
   "group inline-flex h-10 w-max items-center justify-center rounded-full bg-transparent px-4 py-2 text-sm font-medium tracking-wide text-foreground/80 transition-all duration-200 hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary focus:outline-none disabled:pointer-events-none disabled:opacity-50 data-[active]:bg-primary/10 data-[active]:text-primary data-[state=open]:bg-primary/10 data-[state=open]:text-primary";
 
-const clientPortalUrl =
-  process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL || "http://localhost:3000";
+const clientPortalUrl = process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL;
 
 export function Navbar() {
   const pathname = usePathname();
@@ -275,17 +274,19 @@ export function Navbar() {
               Commercial Bid
             </Link>
           </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            asChild
-            className="rounded-full px-3.5 text-xs font-medium text-muted-foreground hover:text-foreground"
-          >
-            <a href={`${clientPortalUrl}/auth/signin`}>
-              <User className="mr-1.5 h-3.5 w-3.5" />
-              Portal
-            </a>
-          </Button>
+          {clientPortalUrl ? (
+            <Button
+              variant="ghost"
+              size="sm"
+              asChild
+              className="rounded-full px-3.5 text-xs font-medium text-muted-foreground hover:text-foreground"
+            >
+              <a href={`${clientPortalUrl}/auth/signin`}>
+                <User className="mr-1.5 h-3.5 w-3.5" />
+                Portal
+              </a>
+            </Button>
+          ) : null}
           <Button
             asChild
             className="rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-soft transition-all duration-200 hover:bg-primary/90 hover:shadow-glow hover:-translate-y-0.5"
@@ -463,34 +464,36 @@ export function Navbar() {
                       Call 780-686-6324
                     </a>
                   </Button>
-                  <div className="grid grid-cols-2 gap-2 pt-2">
-                    <Button
-                      className="w-full rounded-full text-xs"
-                      variant="ghost"
-                      size="sm"
-                      asChild
-                    >
-                      <a
-                        href={`${clientPortalUrl}/auth/signin`}
-                        onClick={() => setIsOpen(false)}
+                  {clientPortalUrl ? (
+                    <div className="grid grid-cols-2 gap-2 pt-2">
+                      <Button
+                        className="w-full rounded-full text-xs"
+                        variant="ghost"
+                        size="sm"
+                        asChild
                       >
-                        Client Sign In
-                      </a>
-                    </Button>
-                    <Button
-                      className="w-full rounded-full text-xs"
-                      variant="ghost"
-                      size="sm"
-                      asChild
-                    >
-                      <a
-                        href={`${clientPortalUrl}/auth/signup`}
-                        onClick={() => setIsOpen(false)}
+                        <a
+                          href={`${clientPortalUrl}/auth/signin`}
+                          onClick={() => setIsOpen(false)}
+                        >
+                          Client Sign In
+                        </a>
+                      </Button>
+                      <Button
+                        className="w-full rounded-full text-xs"
+                        variant="ghost"
+                        size="sm"
+                        asChild
                       >
-                        Create Account
-                      </a>
-                    </Button>
-                  </div>
+                        <a
+                          href={`${clientPortalUrl}/auth/signup`}
+                          onClick={() => setIsOpen(false)}
+                        >
+                          Create Account
+                        </a>
+                      </Button>
+                    </div>
+                  ) : null}
                 </div>
               </div>
             </SheetContent>

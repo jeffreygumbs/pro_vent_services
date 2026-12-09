@@ -14,3 +14,6 @@
 - ServiceMonster residential availability is derived from active routes and `/v1/scheduling` conflicts. Default public booking starts are `09:30` and `12:30`; override with `SERVICEMONSTER_BOOKING_START_TIMES` if operations change.
 - Optional ServiceMonster tuning env vars: `SERVICEMONSTER_TIMEOUT_MS`, `SERVICEMONSTER_BOOKING_LEAD_TIME_MINUTES`, `SERVICEMONSTER_BOOKING_WORK_END_MINUTES`, and `SERVICEMONSTER_DRY_RUN=true` for non-production form testing.
 - Residential submissions re-check the selected slot before calling `/v1/webleads`; when `selectedTime` is present, duration and route ID are included so ServiceMonster can create the job on the correct active route.
+- `proxy.ts` adds `X-Robots-Tag: noindex, nofollow, noarchive` on non-production hosts so staging/preview deployments do not compete with `proventservices.ca`. Production hosts are `proventservices.ca` and `www.proventservices.ca`.
+- Portal links are hidden unless `NEXT_PUBLIC_CLIENT_PORTAL_URL` is configured. Never fall back to `localhost` in public navigation.
+- Do not use unsupported "hospital-grade", exact pathogen-efficacy percentages, or 24/7 emergency-support claims unless the client supplies substantiating product/business documentation.

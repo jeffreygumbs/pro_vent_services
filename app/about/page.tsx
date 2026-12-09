@@ -25,15 +25,15 @@ import {
 const corePillars = [
   {
     icon: Shield,
-    title: "Certified Technicians",
+    title: "Experienced HVAC Technicians",
     description:
-      "Highly trained HVAC hygiene specialists adhering to strict NADCA and commercial safety standards.",
+      "Experienced HVAC hygiene specialists using NADCA-aligned cleaning principles and commercial safety-aware work practices.",
   },
   {
     icon: Clock,
-    title: "24/7 Support & Flexibility",
+    title: "Scheduling Flexibility",
     description:
-      "After-hours commercial scheduling and responsive residential service when you need us.",
+      "After-hours commercial scheduling options and responsive residential service coordination.",
   },
   {
     icon: Wrench,
@@ -50,7 +50,7 @@ const corePillars = [
 ];
 
 const bioCleanBenefits = [
-  "Broad-spectrum disinfectant with 99.9999% efficacy",
+  "Broad-spectrum BioClean antimicrobial treatment",
   "Non-corrosive, non-flammable, and phosphate-free formula",
   "Fragrance-free, hypoallergenic, and gentle around children & pets",
   "Breaks down the molecular structure of smoke, fumes, and chemical vapors",
@@ -126,13 +126,13 @@ export default function AboutPage() {
                 <span>Who We Are</span>
               </div>
               <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-                Precision Equipment. Certified Craftsmanship.
+                Precision Equipment. Experienced Craftsmanship.
               </h2>
               <p className="text-muted-foreground leading-relaxed">
                 Whether it&apos;s your family home, multi-unit residential building, or a large commercial facility, Pro-Vent Services delivers thorough, measurable HVAC cleaning results.
               </p>
               <p className="text-muted-foreground leading-relaxed">
-                By combining experienced technicians with high-velocity power whip systems and hospital-grade sanitization, we help you lower utility bills, extend equipment life, and protect indoor air quality.
+                By combining experienced technicians with high-velocity power whip systems and BioClean antimicrobial sanitization, we help you lower utility bills, extend equipment life, and protect indoor air quality.
               </p>
               <div className="pt-2">
                 <Button size="lg" className="rounded-full" asChild>
@@ -188,7 +188,7 @@ export default function AboutPage() {
               Our Products & Sanitization Methods
             </h2>
             <p className="text-muted-foreground">
-              We use only hospital-grade, biodegradable formulas that are tough on pathogens and completely safe for people, pets, and equipment.
+              We use biodegradable BioClean formulas selected for HVAC systems, with product details and application conditions available when scoping sanitization work.
             </p>
           </div>
 

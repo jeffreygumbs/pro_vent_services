@@ -60,20 +60,20 @@ const services = [
   },
   {
     title: "BioClean System Sanitizing",
-    badge: "Hospital-Grade",
+    badge: "BioClean",
     description:
-      "Eco-friendly, hypoallergenic sanitization and UV-C purification that eliminates 99.9999% of bacteria, mold, and odors.",
+      "Eco-friendly, hypoallergenic BioClean antimicrobial sanitization and optional UV-C purification for residential and commercial HVAC systems.",
     href: "/services/system-sanitizing",
     icon: ShieldCheck,
-    highlights: ["99.9999% BioClean efficacy", "UV-C light options", "Non-toxic & fragrance-free"],
+    highlights: ["BioClean antimicrobial treatment", "UV-C light options", "Non-toxic & fragrance-free"],
   },
 ];
 
 const complianceStats = [
   { value: "WCB", label: "Clearance Documentation Supported", icon: ShieldCheck },
   { value: "COI", label: "Liability Certificate Coordination", icon: BadgeCheck },
-  { value: "99.9999%", label: "BioClean Pathogen Efficacy", icon: Leaf },
-  { value: "24/7", label: "Emergency Support Available", icon: Phone },
+  { value: "BioClean", label: "Antimicrobial Treatment Option", icon: Leaf },
+  { value: "After-Hours", label: "Commercial Scheduling Options", icon: Phone },
 ];
 
 const safetyBadges = [
@@ -104,8 +104,27 @@ const processSteps = [
     step: "03",
     title: "Clean, Document & Report",
     description:
-      "Certified technicians complete the work with negative pressure equipment and provide the documentation your maintenance file needs.",
+      "Experienced technicians complete the work with negative pressure equipment and provide the documentation your maintenance file needs.",
     icon: ClipboardCheck,
+  },
+];
+
+const quickAnswers = [
+  {
+    question: "How much does duct cleaning cost in Edmonton and St. Albert?",
+    answer: "Residential duct cleaning starts at $320 + GST for an 800–1,500 sq. ft. home. Pricing increases by home size, with common 1,500–2,500 sq. ft. homes estimated at $380–$420 + GST before optional add-ons.",
+  },
+  {
+    question: "What is included in a residential duct cleaning quote?",
+    answer: "The residential package includes unlimited supply and return vents, main trunk lines, and one residential furnace. Optional dryer vent cleaning, additional furnaces, air conditioning, HRV, central vacuum, and BioClean sanitization can be added during the instant estimate.",
+  },
+  {
+    question: "How long does residential duct cleaning take?",
+    answer: "A typical residential furnace and duct cleaning takes approximately 2–4 hours, depending on square footage, furnace count, system access, and optional add-on services.",
+  },
+  {
+    question: "How often should air ducts be cleaned?",
+    answer: "A common industry guideline is every 2–4 years, or sooner after renovations, heavy dust, pets, allergies, smoke exposure, or visible contamination.",
   },
 ];
 
@@ -192,7 +211,7 @@ export default function HomePage() {
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-white leading-[1.08]">
-                Cleaner Air for Homes.{" "}
+                Duct Cleaning for Edmonton & St. Albert Homes.{" "}
                 <span className="bg-gradient-to-r from-sky-300 via-cyan-200 to-white bg-clip-text text-transparent">
                   Documented HVAC Cleaning
                 </span>{" "}
@@ -404,6 +423,32 @@ export default function HomePage() {
           <p className="text-xs sm:text-sm text-muted-foreground border-t border-border/50 pt-4">
             ISNetworld, Avetta, ComplyWorks, ContractorCheck, certificates of insurance, and WCB clearance letters can be coordinated when required by your procurement or property-management process.
           </p>
+        </div>
+      </section>
+
+
+      {/* AEO Quick Answers */}
+      <section className="py-16 bg-muted/30 border-y border-border/50">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mb-10">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">Quick answers about duct cleaning</p>
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
+              Duct Cleaning Cost, Timing, and What Is Included
+            </h2>
+            <p className="text-muted-foreground mt-3">
+              Direct answers for homeowners comparing duct cleaning prices and service scope in Edmonton, St. Albert, and surrounding Alberta communities.
+            </p>
+          </div>
+          <div className="grid md:grid-cols-2 gap-5">
+            {quickAnswers.map((item) => (
+              <article key={item.question} className="rounded-3xl border border-border/60 bg-card p-6 shadow-soft">
+                <h3 className="text-xl font-bold tracking-tight mb-3">{item.question}</h3>
+                <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">Short answer:</strong> {item.answer}
+                </p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 
@@ -628,7 +673,7 @@ export default function HomePage() {
               <div className="grid sm:grid-cols-2 gap-4 pt-2">
                 {[
                   "Power-Whip Agitation Tools",
-                  "Hospital-Grade BioClean",
+                  "BioClean Antimicrobial Treatment",
                   "NADCA-Aligned Protocols",
                   "Before / After Close-Out Reports",
                 ].map((point) => (
@@ -677,7 +722,7 @@ export default function HomePage() {
                         Eco & Human Friendly
                       </p>
                       <p className="text-sm sm:text-base font-bold mt-0.5">
-                        BioClean 99.9999% Disinfection Standard
+                        BioClean Antimicrobial Treatment
                       </p>
                     </div>
                     <Leaf className="h-8 w-8 text-sky-400 shrink-0" />

@@ -20,9 +20,9 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://proventservices.ca"
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "Pro-Vent Services | Residential & Commercial HVAC Cleaning Alberta",
+  title: "Duct Cleaning Edmonton & St. Albert | Pro-Vent Services",
   description:
-    "Instant residential duct cleaning quotes and compliance-ready commercial HVAC bids for offices, condos, warehouses, RTUs, MUAs, fan coils, dryer vents, boilers, and sanitization across St. Albert, Edmonton & Alberta.",
+    "Transparent duct cleaning prices for Edmonton and St. Albert homes, plus commercial HVAC bids for offices, condos, warehouses, RTUs, MUAs, fan coils, dryer vents, boilers, and sanitization.",
   alternates: {
     canonical: "/",
   },
@@ -30,9 +30,9 @@ export const metadata: Metadata = {
     type: "website",
     url: "/",
     siteName: "Pro-Vent Services",
-    title: "Pro-Vent Services | Residential & Commercial HVAC Cleaning Alberta",
+    title: "Duct Cleaning Edmonton & St. Albert | Pro-Vent Services",
     description:
-      "Instant residential duct cleaning quotes and compliance-ready commercial HVAC bids across St. Albert, Edmonton & Alberta.",
+      "Transparent residential duct cleaning prices and commercial HVAC bids across Edmonton, St. Albert, and surrounding Alberta communities.",
     locale: "en_CA",
   },
   robots: {

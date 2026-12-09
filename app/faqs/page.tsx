@@ -41,7 +41,7 @@ const faqCategories: FAQCategories = {
       {
         question: "What is sanitizing and when is it necessary?",
         answer:
-          "Sanitizing applies our hospital-grade, biodegradable BioClean formula throughout your ductwork to eliminate bacteria, fungi, and odor-causing microorganisms. It is especially recommended after renovations, pet odors, smoke exposure, or for households with children, elderly residents, or allergy sufferers.",
+          "Sanitizing applies a biodegradable BioClean antimicrobial formula through the ductwork to target bacteria, fungi, and odor-causing microorganisms. It is often considered after renovations, pet odors, smoke exposure, or for households with allergy concerns; product details and application conditions can be reviewed before service.",
       },
       {
         question: "How often should I have my air ducts cleaned?",
@@ -182,6 +182,34 @@ export default function FAQsPage() {
               />
             </div>
           </motion.div>
+        </div>
+      </section>
+
+
+      {/* Direct Answers */}
+      <section className="py-12 bg-muted/30 border-b border-border/50">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl">
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              {
+                q: "How much does duct cleaning cost?",
+                a: "Residential duct cleaning starts at $320 + GST for an 800–1,500 sq. ft. home, with final pricing based on home size and selected add-ons.",
+              },
+              {
+                q: "What is included?",
+                a: "The residential package includes unlimited supply and return vents, main trunk lines, and one residential furnace.",
+              },
+              {
+                q: "How long does it take?",
+                a: "Most residential duct cleaning appointments take approximately 2–4 hours depending on home size, access, furnace count, and add-ons.",
+              },
+            ].map((item) => (
+              <article key={item.q} className="rounded-2xl border border-border/60 bg-card p-5 shadow-soft">
+                <h2 className="font-bold text-lg mb-2">{item.q}</h2>
+                <p className="text-sm text-muted-foreground leading-relaxed"><strong className="text-foreground">Short answer:</strong> {item.a}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

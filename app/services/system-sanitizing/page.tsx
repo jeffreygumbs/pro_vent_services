@@ -25,7 +25,7 @@ const sanitizingSubPages = [
   },
   {
     title: "Antimicrobial Treatment",
-    description: "EPA-registered antimicrobial barrier coating that inhibits mold, bacteria, and odor regrowth.",
+    description: "Antimicrobial treatment intended to inhibit mold, bacteria, and odor regrowth in HVAC systems.",
     href: "/services/system-sanitizing/antimicrobial",
   },
   {
@@ -57,13 +57,13 @@ export default function SystemSanitizingPage() {
           >
             <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-emerald-300 backdrop-blur-md">
               <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Hospital-Grade BioClean Disinfection</span>
+              <span>BioClean HVAC Sanitization</span>
             </div>
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
               HVAC System Sanitizing & Air Purification
             </h1>
             <p className="text-lg sm:text-xl text-slate-200 leading-relaxed">
-              Eliminate 99.9999% of bacteria, fungi, mold spores, and odor-causing microorganisms with eco-friendly, hypoallergenic BioClean atomization and UV-C purification.
+              BioClean antimicrobial atomization and optional UV-C purification for HVAC systems, with product details and application conditions reviewed during scoping.
             </p>
             <div className="flex flex-wrap gap-4 pt-2">
               <Button
@@ -108,7 +108,7 @@ export default function SystemSanitizingPage() {
                   Why Choose BioClean HVAC Sanitization?
                 </h2>
                 <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-                  Our professional sanitization service uses BioClean, an environmentally friendly bactericidal, fungicidal, and virucidal deodorizer specifically formulated for HVAC air distribution networks. It neutralizes odors and microbial buildup at the molecular level without leaving harsh chemical residues.
+                  Our professional sanitization service uses BioClean, an environmentally friendly antimicrobial deodorizer formulated for HVAC air distribution networks. It is used to address odors and microbial buildup without leaving harsh chemical residues when applied according to product directions.
                 </p>
               </div>
 
@@ -117,10 +117,10 @@ export default function SystemSanitizingPage() {
                   <h3 className="text-xl font-bold">Key Benefits of System Sanitizing</h3>
                   <ul className="grid sm:grid-cols-2 gap-3.5">
                     {[
-                      "Eliminates harmful bacteria, viruses & mold spores",
+                      "Targets bacteria, mold spores & odor-causing microorganisms",
                       "Neutralizes pet, smoke, and cooking odors",
                       "Hypoallergenic, non-corrosive & fragrance-free",
-                      "Safe for children, pets, and sensitive equipment",
+                      "Hypoallergenic and suitable for occupied homes when applied as directed",
                       "Atomized fogging reaches all duct surfaces",
                       "Only $45 + GST when added to duct cleaning",
                     ].map((benefit, index) => (

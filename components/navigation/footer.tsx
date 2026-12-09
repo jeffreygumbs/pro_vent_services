@@ -78,7 +78,7 @@ export function Footer() {
               )}
             </Link>
             <p className="text-sm text-muted-foreground leading-relaxed max-w-sm">
-              Alberta&apos;s trusted specialists in residential, commercial, and industrial HVAC air duct cleaning, dryer vent maintenance, boiler cleaning, and hospital-grade system sanitization.
+              Alberta&apos;s trusted specialists in residential, commercial, and industrial HVAC air duct cleaning, dryer vent maintenance, boiler cleaning, and BioClean antimicrobial system sanitization.
             </p>
             <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground pt-1">
               <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
@@ -186,7 +186,7 @@ export function Footer() {
                   <a href="tel:780-686-6324" className="font-medium text-foreground hover:text-primary transition-colors">
                     780-686-6324
                   </a>
-                  <p className="text-xs text-muted-foreground">24/7 Emergency Support Available</p>
+                  <p className="text-xs text-muted-foreground">After-Hours Commercial Scheduling Available</p>
                 </div>
               </li>
               <li className="flex items-start gap-3">

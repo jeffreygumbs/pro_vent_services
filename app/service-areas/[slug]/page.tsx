@@ -161,7 +161,7 @@ export default async function ServiceAreaPage({
             <span>{area.name} Service Area</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-            {area.name} Commercial & Residential HVAC Cleaning
+            {area.name} Duct Cleaning & Commercial HVAC Services
           </h1>
           <p className="text-muted-foreground text-lg leading-relaxed">{area.hero}</p>
           <div className="flex flex-col sm:flex-row gap-3 pt-3">
@@ -219,6 +219,35 @@ export default async function ServiceAreaPage({
             </Button>
           </section>
         </div>
+
+
+        <section className="rounded-3xl border border-border/60 bg-card p-7 sm:p-9 shadow-soft mb-10">
+          <div className="max-w-3xl mb-7">
+            <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-2">Local cost and service answers</p>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">{area.name} duct cleaning prices, timing, and scope</h2>
+          </div>
+          <div className="grid gap-5 md:grid-cols-2">
+            <article>
+              <h3 className="font-bold mb-2">How much does duct cleaning cost in {area.name}?</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed"><strong className="text-foreground">Short answer:</strong> Residential duct cleaning starts at $320 + GST for an 800–1,500 sq. ft. home. Most 1,500–2,500 sq. ft. homes are estimated at $380–$420 + GST before optional add-ons.</p>
+            </article>
+            <article>
+              <h3 className="font-bold mb-2">What is included in the residential package?</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed"><strong className="text-foreground">Short answer:</strong> Unlimited supply and return vents, main trunk lines, and one residential furnace are included. Optional add-ons are itemized in the instant quote.</p>
+            </article>
+            <article>
+              <h3 className="font-bold mb-2">How long does service take in {area.name}?</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed"><strong className="text-foreground">Short answer:</strong> A typical residential appointment takes approximately 2–4 hours depending on home size, system access, furnace count, and selected add-ons.</p>
+            </article>
+            <article>
+              <h3 className="font-bold mb-2">Can commercial work be scheduled around tenants or operations?</h3>
+              <p className="text-sm text-muted-foreground leading-relaxed"><strong className="text-foreground">Short answer:</strong> Yes. Commercial scopes can be planned for after-hours, weekend, overnight, or phased service windows depending on access, staffing, and building requirements.</p>
+            </article>
+          </div>
+          <div className="mt-7 rounded-2xl bg-muted/50 p-5 text-sm text-muted-foreground">
+            <strong className="text-foreground">Local proof note:</strong> Public reviews include multi-unit condo duct and dryer vent cleaning feedback, and the business maintains a 4.9-star Google rating across 99+ reviews.
+          </div>
+        </section>
 
         <section className="rounded-3xl bg-muted/40 border border-border/50 p-7 sm:p-9 mb-10">
           <div className="grid md:grid-cols-3 gap-6">
