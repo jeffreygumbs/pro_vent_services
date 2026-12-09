@@ -4,6 +4,34 @@ import { format } from 'date-fns';
 import { randomUUID } from 'crypto';
 import { servicesQuoteSchema, type ServicesQuoteFormData } from '../schemas/services-quote';
 import { getStore, saveStore, type Quote, type Message } from '../portal/store';
+import { findServiceMonsterRouteForSlot, submitServiceMonsterWebLead } from '../service-monster';
+
+function estimateDurationHours(data: ServicesQuoteFormData) {
+  let hours = 2;
+
+  switch (data.squareFootage) {
+    case "1500 - 2000sqf": hours = 2.25; break;
+    case "2000 - 2500sqf": hours = 2.5; break;
+    case "2500 - 3000sqf": hours = 3; break;
+    case "3000 - 4000sqf": hours = 3.5; break;
+  }
+
+  if (data.furnaces === "2") hours += 0.5;
+  if (data.furnaces === "3") hours += 1;
+  if (data.dryerVentCleaning) hours += 0.25;
+  if (data.centralAirConditioning === "Yes") hours += 0.25;
+  if (data.hrv === "Yes") hours += 0.25;
+  if (data.centralVac === "Yes") hours += 0.25;
+  if (data.systemSanitizer === "Yes") hours += 0.25;
+
+  return Math.min(4, Math.round(hours * 4) / 4);
+}
+
+function parseSelectedServiceMonsterTime(value: string) {
+  const match = value.match(/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+  if (!match) return null;
+  return { dateKey: match[1], startTime: match[2] };
+}
 
 const calculatePrice = (data: ServicesQuoteFormData) => {
   let basePrice = 0;
@@ -81,6 +109,28 @@ export async function submitServicesQuote(formData: FormData) {
     });
 
     const pricing = calculatePrice(validatedData);
+    const estimatedDurationHours = estimateDurationHours(validatedData);
+    const selectedTimeValue = typeof formEntries.selectedTime === 'string' ? formEntries.selectedTime : undefined;
+    let selectedRouteID: string | undefined;
+
+    if (selectedTimeValue) {
+      const selectedSlot = parseSelectedServiceMonsterTime(selectedTimeValue);
+      if (!selectedSlot) {
+        return { success: false, error: 'Selected appointment time is invalid. Please choose an available time again.' };
+      }
+
+      const routeID = await findServiceMonsterRouteForSlot(
+        selectedSlot.dateKey,
+        selectedSlot.startTime,
+        estimatedDurationHours,
+      );
+
+      if (!routeID) {
+        return { success: false, error: 'That appointment time is no longer available. Please choose another available time.' };
+      }
+
+      selectedRouteID = routeID;
+    }
 
     let serviceType = "Air Duct Cleaning";
     if (validatedData.dryerVentCleaning) {
@@ -99,6 +149,7 @@ export async function submitServicesQuote(formData: FormData) {
       amount: pricing.totalPrice,
       status: 'pending',
       details: {
+        quoteType: 'residential',
         furnaces: validatedData.furnaces,
         buildingType: validatedData.buildingType,
         squareFootage: validatedData.squareFootage,
@@ -147,7 +198,47 @@ export async function submitServicesQuote(formData: FormData) {
     store[email] = record;
     await saveStore(store);
 
-    return { success: true, pricing, quoteId: quote.id };
+    const leadNote = typeof formEntries.note === 'string'
+      ? formEntries.note
+      : [
+          `Service: ${serviceType}`,
+          `Building Type: ${validatedData.buildingType}`,
+          `Square Footage: ${validatedData.squareFootage || 'Not specified'}`,
+          `Furnaces: ${validatedData.furnaces}`,
+          `Preferred Date: ${validatedData.preferredDate1 ? format(validatedData.preferredDate1, 'PPP') : 'Not selected'}`,
+          `Estimated Total: $${pricing.totalPrice.toFixed(2)}`,
+          `Estimated Duration: ${estimatedDurationHours} hours`,
+          `Notes: ${validatedData.additionalNotes || 'None'}`,
+        ].join('\n');
+
+    let serviceMonsterWarning: string | undefined;
+    try {
+      await submitServiceMonsterWebLead({
+        firstName: validatedData.firstName,
+        lastName: validatedData.lastName,
+        phone: validatedData.phone,
+        email: validatedData.email,
+        address1: `${validatedData.address.street}${validatedData.address.street2 ? `, ${validatedData.address.street2}` : ''}`,
+        city: validatedData.address.city,
+        province: validatedData.address.province,
+        postalCode: validatedData.address.postalCode,
+        country: validatedData.address.country || 'Canada',
+        note: leadNote,
+        source: 'Residential Website Quote Form',
+        leadSourceName: 'Website - Residential Quote',
+        services: serviceType,
+        preferredTime: typeof formEntries.preferredTime === 'string' ? formEntries.preferredTime : undefined,
+        selectedTime: selectedTimeValue,
+        duration: estimatedDurationHours,
+        routeID: selectedRouteID,
+        notifyClient: false,
+      });
+    } catch (error) {
+      console.error('ServiceMonster residential lead sync failed:', error);
+      serviceMonsterWarning = error instanceof Error ? error.message : 'ServiceMonster lead sync failed';
+    }
+
+    return { success: true, pricing, quoteId: quote.id, warning: serviceMonsterWarning };
   } catch (error) {
     console.error('Error submitting services quote:', error);
     return {

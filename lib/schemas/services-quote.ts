@@ -2,14 +2,14 @@ import { z } from "zod";
 
 export const servicesQuoteSchema = z.object({
   furnaces: z.enum(["1", "2", "3", "non"]),
-  buildingType: z.enum(["House", "Appartment", "Townhouse", "Duplex", "Other"]),
+  buildingType: z.enum(["House", "Apartment", "Townhouse", "Duplex", "Other"], { message: "Select a building type" }),
   squareFootage: z.enum([
     "800 - 1500sqf",
     "1500 - 2000sqf",
     "2000 - 2500sqf",
     "2500 - 3000sqf",
     "3000 - 4000sqf"
-  ]).optional(),
+  ], { message: "Select the approximate square footage" }),
   dryerVentCleaning: z.boolean(),
   dryerVentLocation: z.string()
     .transform(val => val === "undefined" ? undefined : val)

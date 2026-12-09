@@ -13,17 +13,28 @@ export type Job = {
 };
 
 export type ServiceQuoteDetails = {
-  furnaces: string;
-  buildingType: string;
+  quoteType?: "residential" | "commercial";
+  furnaces?: string;
+  buildingType?: string;
   squareFootage?: string;
-  dryerVentCleaning: boolean;
+  dryerVentCleaning?: boolean;
   dryerVentLocation?: string;
-  centralAirConditioning: string;
-  hrv: string;
-  centralVac: string;
-  systemSanitizer: string;
+  centralAirConditioning?: string;
+  hrv?: string;
+  centralVac?: string;
+  systemSanitizer?: string;
   additionalNotes?: string;
   preferredDate?: string;
+  companyName?: string;
+  serviceInterests?: string[];
+  rtuCount?: string;
+  muaCount?: string;
+  fanCoilCount?: string;
+  dryerVentCount?: string;
+  preferredTiming?: string;
+  vendorPortalRequirements?: string;
+  siteAccessNotes?: string;
+  projectDetails?: string;
 };
 
 export type Quote = {
@@ -137,10 +148,10 @@ async function ensureStore(): Promise<PortalStore> {
           { id: "INV-3301", service: "Residential Duct Cleaning", date: "Aug 28, 2026", amount: 650, status: "paid" },
         ],
         messages: [
-          { id: "MSG-42", from: "Mario", subject: "Schedule Update", text: "Your service has been rescheduled to next Tuesday at 9 AM.", time: "2h ago", status: "unread" },
+          { id: "MSG-42", from: "Marco", subject: "Schedule Update", text: "Your service has been rescheduled to next Tuesday at 9 AM.", time: "2h ago", status: "unread" },
           { id: "MSG-41", from: "Pro-Vent Team", subject: "Quote Approved", text: "Quote Q-2405 has been approved. We will reach out to book installation.", time: "1d ago", status: "read" },
           { id: "MSG-40", from: "Billing", subject: "Payment Reminder", text: "Invoice INV-3312 is due on Nov 1.", time: "2d ago", status: "unread" },
-          { id: "MSG-39", from: "Mario", subject: "Service Complete", text: "Your dryer vent cleaning is complete. Let us know if you have any questions.", time: "5d ago", status: "read" },
+          { id: "MSG-39", from: "Marco", subject: "Service Complete", text: "Your dryer vent cleaning is complete. Let us know if you have any questions.", time: "5d ago", status: "read" },
         ],
       },
     };
@@ -221,6 +232,7 @@ export async function approveQuote(email: string, quoteId: string): Promise<Quot
   const record = store[email.toLowerCase()] ?? defaultRecord(email);
   const quote = record.quotes.find((q) => q.id === quoteId);
   if (!quote || quote.status !== "pending") return null;
+  if (quote.id.startsWith("CQ-") && quote.amount === 0) return null;
   quote.status = "approved";
   store[email.toLowerCase()] = record;
   await saveStore(store);

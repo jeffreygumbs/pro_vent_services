@@ -1,11 +1,12 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { ServicesQuoteForm } from "@/components/forms/services-quote/services-quote-form";
-import { Sparkles, ShieldCheck, Clock, Calculator } from "lucide-react";
+import { Sparkles, ShieldCheck, Clock, Calculator, Building2, ArrowRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Instant HVAC Quote & Online Booking | Pro-Vent Services",
+  title: "Instant Residential HVAC Quote & Online Booking | Pro-Vent Services",
   description:
-    "Calculate an instant estimate for residential and commercial air duct cleaning, dryer vent cleaning, and BioClean sanitization, and book your live appointment slot.",
+    "Calculate an instant estimate for residential air duct cleaning with unlimited vents included, plus dryer vent cleaning and BioClean sanitization. Book a live appointment slot; commercial bids available separately.",
 };
 
 export default function ServicesQuotePage() {
@@ -19,11 +20,23 @@ export default function ServicesQuotePage() {
             <span>Instant Online Estimator & Scheduler</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight">
-            Request Your Service Quote
+            Instant Residential Service Quote
           </h1>
           <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto">
-            Configure your property details below for an instant itemized estimate and select a live appointment time that works for you.
+            Configure your home details below for transparent itemized pricing. Residential duct cleaning includes unlimited vents, with no vent-count or environmental-fee surprises.
           </p>
+          <div className="mx-auto max-w-2xl rounded-2xl border border-primary/20 bg-primary/5 p-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+            <div className="flex items-start gap-3">
+              <Building2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+              <p className="text-sm text-foreground/85">
+                <span className="font-semibold">Commercial building, condo, warehouse, or retail project?</span> Use the commercial bid form so we can scope RTUs, MUAs, access, scheduling, and reporting correctly.
+              </p>
+            </div>
+            <Link href="/commercial-quote" className="inline-flex shrink-0 items-center text-sm font-semibold text-primary hover:underline">
+              Commercial Bid
+              <ArrowRight className="ml-1.5 h-4 w-4" />
+            </Link>
+          </div>
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm font-medium text-muted-foreground">
             <div className="flex items-center gap-2">

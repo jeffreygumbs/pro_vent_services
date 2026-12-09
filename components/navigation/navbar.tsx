@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
-import { Menu, Phone, Sparkles, Wind, Flame, Gauge, ShieldCheck, ArrowUpRight, User } from "lucide-react";
+import { Menu, Phone, Sparkles, Wind, Flame, Gauge, ShieldCheck, ArrowUpRight, User, Building2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   NavigationMenu,
@@ -147,13 +147,22 @@ export function Navbar() {
                         Residential, commercial & industrial services across Alberta
                       </p>
                     </div>
-                    <Link
-                      href="/services-quote-form"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-                    >
-                      Instant Price Calculator
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </Link>
+                    <div className="flex flex-col items-end gap-1.5">
+                      <Link
+                        href="/services-quote-form"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                      >
+                        Residential Price Calculator
+                        <ArrowUpRight className="h-3.5 w-3.5" />
+                      </Link>
+                      <Link
+                        href="/commercial-quote"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                      >
+                        Commercial Bid Request
+                        <Building2 className="h-3.5 w-3.5" />
+                      </Link>
+                    </div>
                   </div>
                   <ul className="grid w-full grid-cols-1 gap-4 md:grid-cols-2">
                     {services.map((service) => {
@@ -255,6 +264,17 @@ export function Navbar() {
             <span>780-686-6324</span>
           </a>
           <ModeToggle />
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="hidden xl:inline-flex rounded-full px-3.5 text-xs font-semibold text-muted-foreground hover:text-primary"
+          >
+            <Link href="/commercial-quote">
+              <Building2 className="mr-1.5 h-3.5 w-3.5" />
+              Commercial Bid
+            </Link>
+          </Button>
           <Button
             variant="ghost"
             size="sm"
@@ -415,6 +435,19 @@ export function Navbar() {
                     >
                       <Sparkles className="mr-2 h-4 w-4" />
                       Get Instant Quote
+                    </Link>
+                  </Button>
+                  <Button
+                    className="w-full rounded-full"
+                    variant="outline"
+                    asChild
+                  >
+                    <Link
+                      href="/commercial-quote"
+                      onClick={() => setIsOpen(false)}
+                    >
+                      <Building2 className="mr-2 h-4 w-4 text-primary" />
+                      Request Commercial Bid
                     </Link>
                   </Button>
                   <Button

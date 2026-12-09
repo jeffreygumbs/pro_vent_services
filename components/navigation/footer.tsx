@@ -26,16 +26,22 @@ export function Footer() {
               <span>Breathe Cleaner, Healthier Indoor Air</span>
             </div>
             <h3 className="text-2xl sm:text-3xl font-bold tracking-tight">
-              Ready for an Instant Online Estimate?
+              Ready for a Cleaner, Healthier Building?
             </h3>
             <p className="text-muted-foreground text-sm sm:text-base">
-              Calculate your quote in under 60 seconds and check live appointment availability.
+              Homeowners can calculate instant pricing online. Commercial clients can request a compliance-ready site assessment and bid.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button size="lg" className="rounded-full shadow-md" asChild>
               <Link href="/services-quote-form">
-                Get Instant Quote
+                Residential Quote
+                <ArrowUpRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button size="lg" variant="secondary" className="rounded-full shadow-md" asChild>
+              <Link href="/commercial-quote">
+                Commercial Bid
                 <ArrowUpRight className="ml-2 h-4 w-4" />
               </Link>
             </Button>
@@ -76,7 +82,7 @@ export function Footer() {
             </p>
             <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground pt-1">
               <ShieldCheck className="h-4 w-4 text-primary shrink-0" />
-              <span>NADCA Standards • Eco-Friendly BioClean • Fully Insured</span>
+              <span>NADCA-Aligned Protocols • Compliance Documentation • Commercial Close-Out Reports</span>
             </div>
           </div>
 
@@ -146,6 +152,16 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/service-areas" className="text-muted-foreground hover:text-primary transition-colors">
+                  Service Areas
+                </Link>
+              </li>
+              <li>
+                <Link href="/commercial-close-out-sample" className="text-muted-foreground hover:text-primary transition-colors">
+                  Sample Commercial Report
+                </Link>
+              </li>
+              <li>
                 <Link href="/faqs" className="text-muted-foreground hover:text-primary transition-colors">
                   FAQs
                 </Link>
@@ -197,9 +213,18 @@ export function Footer() {
         {/* Bottom Bar */}
         <div className="py-6 border-t border-border/50 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <p>© {new Date().getFullYear()} Pro-Vent Services Inc. All rights reserved.</p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <Link href="/services-quote-form" className="hover:text-primary transition-colors">
               Online Booking
+            </Link>
+            <Link href="/commercial-quote" className="hover:text-primary transition-colors">
+              Commercial Bids
+            </Link>
+            <Link href="/service-areas/edmonton" className="hover:text-primary transition-colors">
+              Edmonton
+            </Link>
+            <Link href="/service-areas/st-albert" className="hover:text-primary transition-colors">
+              St. Albert
             </Link>
             <Link href="/faqs" className="hover:text-primary transition-colors">
               Help & FAQs

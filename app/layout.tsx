@@ -7,6 +7,7 @@ import { Footer } from "@/components/navigation/footer";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "sonner";
 import AuthProvider from "@/components/providers/auth-provider";
+import { LocalBusinessSchema } from "@/components/seo/local-business-schema";
 import "./globals.css";
 
 const inter = Inter({
@@ -15,9 +16,29 @@ const inter = Inter({
   display: "swap",
 });
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://proventservices.ca";
+
 export const metadata: Metadata = {
-  title: "Pro-Vent Services | Modern HVAC & Air Duct Cleaning Solutions",
-  description: "Professional residential and commercial air duct cleaning, dryer vent maintenance, boiler cleaning, and hospital-grade HVAC sanitization across St. Albert, Edmonton & Alberta.",
+  metadataBase: new URL(siteUrl),
+  title: "Pro-Vent Services | Residential & Commercial HVAC Cleaning Alberta",
+  description:
+    "Instant residential duct cleaning quotes and compliance-ready commercial HVAC bids for offices, condos, warehouses, RTUs, MUAs, fan coils, dryer vents, boilers, and sanitization across St. Albert, Edmonton & Alberta.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Pro-Vent Services",
+    title: "Pro-Vent Services | Residential & Commercial HVAC Cleaning Alberta",
+    description:
+      "Instant residential duct cleaning quotes and compliance-ready commercial HVAC bids across St. Albert, Edmonton & Alberta.",
+    locale: "en_CA",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
@@ -34,6 +55,7 @@ export default function RootLayout({
           enableSystem
           disableTransitionOnChange
         >
+          <LocalBusinessSchema />
           <Navbar />
           <AuthProvider>
             <main className="flex-1">{children}</main>

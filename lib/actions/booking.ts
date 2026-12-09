@@ -1,10 +1,10 @@
 'use server'
 
 import { z } from 'zod';
-import { getAvailability } from '../booking/store';
+import { getServiceMonsterResidentialAvailability } from '../service-monster';
 
 const checkAvailabilitySchema = z.object({
-  date: z.string().transform(str => new Date(str)),
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must use YYYY-MM-DD format'),
 });
 
 export type TimeSlot = {
@@ -13,29 +13,16 @@ export type TimeSlot = {
   available: boolean;
 };
 
-function addHour(startTime: string) {
-  const [h, m] = startTime.split(':').map(Number);
-  const nextHour = ((h ?? 0) + 1) % 24;
-  return `${nextHour.toString().padStart(2, '0')}:${(m ?? 0).toString().padStart(2, '0')}`;
-}
-
 export async function checkAvailability(
   date: string
 ): Promise<{ success: boolean; data?: { timeSlots: TimeSlot[] }; error?: string }> {
   try {
-    const { date: parsedDate } = checkAvailabilitySchema.parse({ date });
-    const dateKey = new Date(parsedDate).toISOString().split('T')[0];
-    const slots = await getAvailability(dateKey);
-
-    const timeSlots: TimeSlot[] = slots.map(startTime => ({
-      startTime,
-      endTime: addHour(startTime),
-      available: true,
-    }));
+    const { date: dateKey } = checkAvailabilitySchema.parse({ date });
+    const timeSlots = await getServiceMonsterResidentialAvailability(dateKey, 3);
 
     return { success: true, data: { timeSlots } };
   } catch (error) {
-    console.error('Error checking availability:', error);
+    console.error('Error checking ServiceMonster availability:', error);
     return {
       success: false,
       error: error instanceof Error ? error.message : 'Failed to check availability',

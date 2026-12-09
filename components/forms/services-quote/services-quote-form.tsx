@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "motion/react";
@@ -189,7 +190,7 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
 
     try {
       form.setValue("preferredDate1", date);
-      const result = await checkAvailability(date.toISOString());
+      const result = await checkAvailability(format(date, "yyyy-MM-dd"));
 
       if (result.success && result.data) {
         const availableSlots = result.data.timeSlots.filter((slot) => slot.available);
@@ -244,11 +245,11 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
       });
 
       if (data.preferredDate1 && selectedTimeSlot) {
-        const timeParts = selectedTimeSlot.match(/(\d+):(\d+)\s*(AM|PM)/);
+        const timeParts = selectedTimeSlot.match(/(\d+):(\d+)\s*(AM|PM)?/i);
         if (timeParts) {
           let hours = parseInt(timeParts[1], 10);
           const minutes = parseInt(timeParts[2], 10);
-          const ampm = timeParts[3];
+          const ampm = timeParts[3]?.toUpperCase();
 
           if (ampm === "PM" && hours < 12) hours += 12;
           if (ampm === "AM" && hours === 12) hours = 0;
@@ -313,6 +314,9 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
       }
 
       toast.success("Service quote submitted successfully!");
+      if (quoteResult.warning) {
+        toast.warning("Your request was saved, but the CRM sync needs attention.");
+      }
       form.reset();
       setSelectedTimeSlot("");
       onSuccess?.();
@@ -369,8 +373,8 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
                             <SelectItem value="House">Single Family House</SelectItem>
                             <SelectItem value="Townhouse">Townhouse</SelectItem>
                             <SelectItem value="Duplex">Duplex</SelectItem>
-                            <SelectItem value="Appartment">Apartment / Condo</SelectItem>
-                            <SelectItem value="Other">Commercial / Other</SelectItem>
+                            <SelectItem value="Apartment">Apartment / Condo</SelectItem>
+                            <SelectItem value="Other">Other Residential Property</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -663,7 +667,7 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
                           </FormControl>
                         </PopoverTrigger>
                         <PopoverContent
-                          className="w-auto p-0 rounded-2xl shadow-2xl border border-border/60"
+                          className="w-[calc(100vw-1rem)] max-w-[calc(100vw-1rem)] sm:w-auto overflow-x-auto p-0 rounded-2xl shadow-2xl border border-border/60"
                           align="start"
                         >
                           <div className="flex flex-col md:flex-row">
@@ -1053,6 +1057,18 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
                   )}
                 </div>
 
+                <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 space-y-2.5">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-primary">
+                    Included in every residential duct cleaning
+                  </p>
+                  <ul className="space-y-1.5 text-xs text-foreground/85">
+                    <li>• One residential furnace</li>
+                    <li>• Unlimited supply and return vents</li>
+                    <li>• Main trunk lines and vent covers</li>
+                    <li>• No vent-count, environmental, or dirt-disposal fees</li>
+                  </ul>
+                </div>
+
                 <div className="rounded-2xl bg-muted/50 p-4 space-y-2 border border-border/50">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">Subtotal:</span>
@@ -1101,19 +1117,27 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
               </div>
 
               {/* Direct Call Assistance Box */}
-              <div className="rounded-2xl border border-border/60 bg-muted/30 p-5 flex items-center justify-between">
+              <div className="rounded-2xl border border-border/60 bg-muted/30 p-5 space-y-4">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                    Need a Commercial Quote?
+                    Commercial or Multi-Unit Project?
                   </p>
-                  <p className="text-sm font-bold mt-0.5">Call 780-686-6324</p>
+                  <p className="text-sm font-bold mt-0.5">Use the commercial bid path instead.</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Scoped for RTUs, MUAs, fan coils, condo dryer vents, access, and compliance reporting.
+                  </p>
                 </div>
-                <Button variant="outline" size="sm" className="rounded-full" asChild>
-                  <a href="tel:780-686-6324">
-                    <Phone className="mr-1.5 h-3.5 w-3.5 text-primary" />
-                    Call Now
-                  </a>
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="default" size="sm" className="rounded-full" asChild>
+                    <Link href="/commercial-quote">Commercial Bid</Link>
+                  </Button>
+                  <Button variant="outline" size="sm" className="rounded-full" asChild>
+                    <a href="tel:780-686-6324">
+                      <Phone className="mr-1.5 h-3.5 w-3.5 text-primary" />
+                      Call Now
+                    </a>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

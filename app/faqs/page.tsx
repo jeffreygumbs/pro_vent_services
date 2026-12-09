@@ -135,9 +135,21 @@ export default function FAQsPage() {
 
   const filteredFAQs = filterFAQs(faqCategories);
   const hasResults = Object.keys(filteredFAQs).length > 0;
+  const faqSchema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: Object.values(faqCategories).flatMap((category) =>
+      category.faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: { "@type": "Answer", text: faq.answer },
+      }))
+    ),
+  };
 
   return (
     <div className="min-h-screen bg-background">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema).replace(/</g, "\\u003c") }} />
       {/* Hero Section */}
       <section className="relative border-b border-border/50 bg-gradient-to-b from-primary/10 via-background to-background py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">

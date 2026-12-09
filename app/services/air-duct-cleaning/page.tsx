@@ -38,7 +38,7 @@ const subServiceLinks = [
   {
     href: "/services/air-duct-cleaning/commercial",
     label: "Commercial HVAC Cleaning",
-    desc: "Offices, retail, schools & industrial spaces",
+    desc: "RTUs, MUAs, fan coils, parkade exhausts & commercial ductwork",
   },
   {
     href: "/services/air-duct-cleaning/high-dusting",

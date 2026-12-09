@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -14,31 +15,39 @@ import {
   CheckCircle2,
   Sparkles,
   Star,
-  Clock,
   Award,
   Leaf,
   Calculator,
   CalendarCheck,
+  Building2,
+  Home,
+  ClipboardCheck,
+  FileText,
+  HardHat,
+  Factory,
+  Truck,
+  CalendarClock,
+  BadgeCheck,
 } from "lucide-react";
 
 const services = [
   {
-    title: "Air Duct & Furnace Cleaning",
+    title: "Air Duct & HVAC Cleaning",
     badge: "Most Popular",
     description:
-      "High-pressure power whip duct cleaning that removes built-up dust, allergens, and debris to restore peak airflow.",
+      "High-pressure power-whip duct cleaning that removes built-up dust, allergens, and debris to restore peak airflow in homes and commercial buildings.",
     href: "/services/air-duct-cleaning",
     icon: Wind,
-    highlights: ["Power-whip main lines", "Blower & coil care", "Residential & Commercial"],
+    highlights: ["Residential furnaces & main trunks", "Commercial RTUs, MUAs & fan coils", "Truck-mounted & portable HEPA"],
   },
   {
     title: "Dryer Vent Cleaning",
     badge: "Fire Prevention",
     description:
-      "Eliminate hazardous lint accumulation, shorten drying cycles, and protect your property from dryer vent fires.",
+      "Eliminate hazardous lint accumulation, shorten drying cycles, and protect homes, condos, and multi-unit buildings from dryer vent fires.",
     href: "/services/dryer-vent-cleaning",
     icon: Flame,
-    highlights: ["Multi-story & roof access", "Airflow verification", "Reduces energy bills"],
+    highlights: ["Multi-story & roof access", "Multi-unit condo programs", "Airflow verification"],
   },
   {
     title: "Boiler Cleaning & Tuning",
@@ -53,69 +62,107 @@ const services = [
     title: "BioClean System Sanitizing",
     badge: "Hospital-Grade",
     description:
-      "Eco-friendly, hypoallergenic sanitization and UV-C purification that eliminates 99.99% of bacteria, mold, and odors.",
+      "Eco-friendly, hypoallergenic sanitization and UV-C purification that eliminates 99.9999% of bacteria, mold, and odors.",
     href: "/services/system-sanitizing",
     icon: ShieldCheck,
-    highlights: ["99.9999% efficacy BioClean", "UV-C light options", "Non-toxic & fragrance-free"],
+    highlights: ["99.9999% BioClean efficacy", "UV-C light options", "Non-toxic & fragrance-free"],
   },
 ];
 
-const stats = [
-  { value: "99.99%", label: "BioClean Pathogen Efficacy", icon: Leaf },
-  { value: "2–4 hrs", label: "Typical Home Service Time", icon: Clock },
-  { value: "100%", label: "Satisfaction Guaranteed", icon: Award },
+const complianceStats = [
+  { value: "WCB", label: "Clearance Documentation Supported", icon: ShieldCheck },
+  { value: "COI", label: "Liability Certificate Coordination", icon: BadgeCheck },
+  { value: "99.9999%", label: "BioClean Pathogen Efficacy", icon: Leaf },
   { value: "24/7", label: "Emergency Support Available", icon: Phone },
+];
+
+const safetyBadges = [
+  "WCB Clearance Letters",
+  "Certificates of Insurance",
+  "Safety Training Records",
+  "Vendor Portal Onboarding",
+  "ISNetworld / Avetta Support",
+  "ComplyWorks / ContractorCheck Support",
 ];
 
 const processSteps = [
   {
     step: "01",
-    title: "Instant Online Estimate",
+    title: "Choose Your Path",
     description:
-      "Select your property size, furnace count, and optional add-ons to see transparent, real-time pricing in seconds.",
+      "Homeowners get transparent instant pricing. Property managers and facility teams start with a commercial scope, access, and compliance review.",
     icon: Calculator,
   },
   {
     step: "02",
-    title: "Live Availability Booking",
+    title: "Book or Assess",
     description:
-      "Pick a convenient date and real-time appointment slot that fits seamlessly into your schedule.",
+      "Select live residential availability online, or schedule a commercial walkthrough / photo-document review for a formal written bid.",
     icon: CalendarCheck,
   },
   {
     step: "03",
-    title: "Deep Power-Whip & Sanitize",
+    title: "Clean, Document & Report",
     description:
-      "Our certified technicians arrive on time with state-of-the-art negative pressure equipment and leave your space spotless.",
-    icon: Sparkles,
+      "Certified technicians complete the work with negative pressure equipment and provide the documentation your maintenance file needs.",
+    icon: ClipboardCheck,
+  },
+];
+
+const commercialDeliverables = [
+  {
+    title: "Timestamped Photo Reports",
+    description:
+      "Before-and-after documentation of main trunks, coils, rooftop units, dryer vents, and problem areas delivered as a digital PDF close-out.",
+    icon: FileText,
+  },
+  {
+    title: "Certificate of Completion",
+    description:
+      "Official HVAC cleaning documentation for condo boards, insurance files, maintenance logs, and fire-code compliance records.",
+    icon: ClipboardCheck,
+  },
+  {
+    title: "After-Hours Scheduling",
+    description:
+      "Evening, weekend, and phased scheduling options that reduce disruption for tenants, retail customers, office staff, and operations.",
+    icon: CalendarClock,
+  },
+  {
+    title: "High-Rise HEPA Capability",
+    description:
+      "Truck-mounted negative pressure rigs plus commercial portable HEPA units for multi-story buildings where truck hoses cannot reach.",
+    icon: Truck,
   },
 ];
 
 const testimonials = [
   {
     content:
-      "I just wanted to say how much I appreciate the excellent quality of work done by your staff. Without worry, I know that I will have a clean home to come home to after you are finished. It isn't often that you will have a service provider perform the tasks you hired them for and have the job done well.",
-    author: "Ian A. Johnson",
+      "Marco was very friendly and thorough. Explained everything he was doing. Reasonably priced and no surprise charges!",
+    author: "Robin",
     role: "Small Business Owner",
     rating: 5,
   },
   {
     content:
-      "Mario was very friendly and thorough. Explained everything he was doing. Reasonably priced and great communication from start to finish!",
-    author: "Robin",
-    role: "Commercial Client",
+      "I just wanted to say how much I appreciate the excellent quality of work done by your staff. Without worry, I know that I will have a clean home to come home to after you are finished. It isn't often that you will have a service provider perform the tasks you hired them for and have the job done well.",
+    author: "Ian A. Johnson",
+    role: "Homeowner",
     rating: 5,
   },
   {
     content:
-      "Excellent service and very professional. Would highly recommend their services to anyone looking for quality duct cleaning and dryer vent maintenance.",
-    author: "Sarah M.",
-    role: "Homeowner",
+      "Ourselves and three others used Marco to clean the ducts and dryer vents in our condo site in Oxford. We were getting dust on the surface of our tables and floor; after Marco did his job, no more dust. The other people here are also very happy with his work.",
+    author: "Kathy Hammett",
+    role: "Multi-Unit Condo Client",
     rating: 5,
   },
 ];
 
-export default function Home() {
+export default function HomePage() {
+  const [quotePath, setQuotePath] = useState<"residential" | "commercial">("residential");
+
   return (
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
@@ -128,7 +175,7 @@ export default function Home() {
           priority
           quality={95}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/80 to-slate-900/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/95 via-slate-950/82 to-slate-900/40" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-sky-500/20 via-transparent to-transparent" />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 py-20">
@@ -137,7 +184,7 @@ export default function Home() {
               initial={{ opacity: 0, y: 24 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
-              className="lg:col-span-7 space-y-6"
+              className="lg:col-span-7 space-y-6 min-w-0"
             >
               <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs sm:text-sm font-medium text-sky-200 backdrop-blur-md">
                 <Sparkles className="h-4 w-4 text-sky-400" />
@@ -145,72 +192,72 @@ export default function Home() {
               </div>
 
               <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-extrabold tracking-tight text-white leading-[1.08]">
-                Breathe Cleaner,{" "}
+                Cleaner Air for Homes.{" "}
                 <span className="bg-gradient-to-r from-sky-300 via-cyan-200 to-white bg-clip-text text-transparent">
-                  Healthier Air
+                  Documented HVAC Cleaning
                 </span>{" "}
-                Every Day.
+                for Commercial Buildings.
               </h1>
 
               <p className="text-lg sm:text-xl text-slate-200/90 max-w-2xl leading-relaxed">
-                Restore your HVAC system to peak efficiency with high-powered negative pressure duct cleaning, fire-safe dryer vent service, and hospital-grade BioClean sanitization.
+                Instant residential pricing online, plus compliance-ready commercial bids for offices, condos, warehouses, retail spaces, RTUs, MUAs, fan coils, exhaust systems, and multi-unit dryer vents.
               </p>
 
-              <div className="flex flex-col sm:flex-row gap-4 pt-2">
+              <div className="grid sm:grid-cols-2 gap-4 pt-2 max-w-2xl">
                 <Button
                   size="lg"
-                  className="rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-8 h-14 text-base shadow-lg shadow-sky-500/25"
+                  className="rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold px-7 h-14 text-base shadow-lg shadow-sky-500/25"
                   asChild
                 >
                   <Link href="/services-quote-form">
-                    Get Instant Online Quote
-                    <ArrowRight className="ml-2 h-5 w-5" />
+                    <Home className="mr-2 h-5 w-5" />
+                    Instant Residential Quote
                   </Link>
                 </Button>
                 <Button
                   size="lg"
                   variant="outline"
-                  className="rounded-full border-white/25 bg-white/10 text-white hover:bg-white hover:text-slate-950 h-14 px-8 text-base backdrop-blur-md"
+                  className="rounded-full border-white/25 bg-white/10 text-white hover:bg-white hover:text-slate-950 h-14 px-7 text-base backdrop-blur-md"
                   asChild
                 >
-                  <a href="tel:780-686-6324">
-                    <Phone className="mr-2 h-5 w-5" />
-                    Call 780-686-6324
-                  </a>
+                  <Link href="/commercial-quote">
+                    <Building2 className="mr-2 h-5 w-5" />
+                    Request Commercial Bid
+                  </Link>
                 </Button>
               </div>
 
-              <div className="pt-6 grid grid-cols-3 gap-4 max-w-lg border-t border-white/15 text-white/85">
+              <div className="pt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-2xl border-t border-white/15 text-white/85">
                 <div className="flex items-center gap-2 text-xs sm:text-sm">
                   <CheckCircle2 className="h-4 w-4 text-sky-400 shrink-0" />
-                  <span>Transparent Pricing</span>
+                  <span>WCB Documentation Support</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs sm:text-sm">
                   <CheckCircle2 className="h-4 w-4 text-sky-400 shrink-0" />
-                  <span>Live Online Booking</span>
+                  <span>Insurance Documentation Support</span>
                 </div>
                 <div className="flex items-center gap-2 text-xs sm:text-sm">
                   <CheckCircle2 className="h-4 w-4 text-sky-400 shrink-0" />
-                  <span>Eco-Safe BioClean</span>
+                  <span>After-Hours Scheduling</span>
                 </div>
               </div>
             </motion.div>
 
-            {/* Right Interactive Highlight Card */}
+            {/* Right Interactive Quote Path Card */}
             <motion.div
               initial={{ opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.15 }}
-              className="lg:col-span-5"
+              className="lg:col-span-5 min-w-0"
             >
               <div className="rounded-3xl border border-white/15 bg-slate-900/75 p-6 sm:p-8 backdrop-blur-2xl shadow-2xl text-white space-y-6">
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div>
                     <span className="text-xs font-semibold uppercase tracking-wider text-sky-400">
-                      Instant Estimator
+                      Choose Your Quote Path
                     </span>
                     <h2 className="text-xl font-bold mt-0.5">
-                      Transparent Residential Pricing
+                      Residential or Commercial?
                     </h2>
                   </div>
                   <div className="h-11 w-11 rounded-2xl bg-sky-500/20 border border-sky-400/30 flex items-center justify-center text-sky-300">
@@ -218,65 +265,145 @@ export default function Home() {
                   </div>
                 </div>
 
-                <div className="space-y-3 text-sm">
-                  <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10">
-                    <span className="text-slate-200">800 – 1,500 sq. ft. Home</span>
-                    <span className="font-bold text-sky-300">$320 + GST</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10">
-                    <span className="text-slate-200">1,500 – 2,500 sq. ft. Home</span>
-                    <span className="font-bold text-sky-300">$380 – $420 + GST</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10">
-                    <span className="text-slate-200">Dryer Vent Cleaning Add-On</span>
-                    <span className="font-bold text-sky-300">From $45 + GST</span>
-                  </div>
-                  <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10">
-                    <span className="text-slate-200">BioClean System Sanitizer</span>
-                    <span className="font-bold text-sky-300">$45 + GST</span>
-                  </div>
+                <div className="grid grid-cols-2 gap-2 rounded-2xl bg-white/5 p-1.5 border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setQuotePath("residential")}
+                    className={`rounded-xl px-3 py-2.5 text-sm font-bold transition-all ${quotePath === "residential" ? "bg-sky-500 text-slate-950 shadow-lg" : "text-slate-300 hover:bg-white/10"}`}
+                  >
+                    <Home className="inline-block mr-1.5 h-4 w-4" />
+                    Residential
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setQuotePath("commercial")}
+                    className={`rounded-xl px-3 py-2.5 text-sm font-bold transition-all ${quotePath === "commercial" ? "bg-sky-500 text-slate-950 shadow-lg" : "text-slate-300 hover:bg-white/10"}`}
+                  >
+                    <Building2 className="inline-block mr-1.5 h-4 w-4" />
+                    Commercial
+                  </button>
                 </div>
 
-                <Button
-                  size="lg"
-                  className="w-full rounded-xl bg-white text-slate-950 hover:bg-slate-100 font-bold h-12"
-                  asChild
-                >
-                  <Link href="/services-quote-form">
-                    Customize Your Exact Quote & Book
-                    <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
+                {quotePath === "residential" ? (
+                  <div className="space-y-5">
+                    <div className="space-y-3 text-sm">
+                      <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10">
+                        <span className="text-slate-200">800 – 1,500 sq. ft. Home</span>
+                        <span className="font-bold text-sky-300">$320 + GST</span>
+                      </div>
+                      <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10">
+                        <span className="text-slate-200">1,500 – 2,500 sq. ft. Home</span>
+                        <span className="font-bold text-sky-300">$380 – $420 + GST</span>
+                      </div>
+                      <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10">
+                        <span className="text-slate-200">Dryer Vent Cleaning Add-On</span>
+                        <span className="font-bold text-sky-300">From $45 + GST</span>
+                      </div>
+                      <div className="flex items-center justify-between rounded-xl bg-white/5 px-4 py-3 border border-white/10">
+                        <span className="text-slate-200">BioClean System Sanitizer</span>
+                        <span className="font-bold text-sky-300">$45 + GST</span>
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl border border-emerald-400/20 bg-emerald-400/10 p-4 text-sm text-emerald-100">
+                      <span className="font-bold">Unlimited vents included.</span> No vent-count pricing, no environmental fees, and no surprise charges in your residential duct cleaning estimate.
+                    </div>
+
+                    <Button
+                      size="lg"
+                      className="w-full rounded-xl bg-white text-slate-950 hover:bg-slate-100 font-bold h-12"
+                      asChild
+                    >
+                      <Link href="/services-quote-form">
+                        Customize Your Exact Quote & Book
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    <div className="space-y-3 text-sm">
+                      {[
+                        "RTUs, MUAs, fan coils & reheat coils",
+                        "Parkade exhausts & kitchen exhaust ducts",
+                        "Multi-unit condo dryer vent programs",
+                        "High-bay warehouse dusting & sanitizing",
+                      ].map((item) => (
+                        <div key={item} className="flex items-center gap-3 rounded-xl bg-white/5 px-4 py-3 border border-white/10">
+                          <CheckCircle2 className="h-4 w-4 text-sky-300 shrink-0" />
+                          <span className="text-slate-100 font-medium">{item}</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="rounded-xl border border-sky-400/20 bg-sky-400/10 p-4 text-sm text-sky-100">
+                      Commercial pricing is scoped by system count, access, square footage, scheduling constraints, and documentation requirements—not residential furnace count.
+                    </div>
+
+                    <Button
+                      size="lg"
+                      className="w-full rounded-xl bg-white text-slate-950 hover:bg-slate-100 font-bold h-12"
+                      asChild
+                    >
+                      <Link href="/commercial-quote">
+                        Request Commercial Site Assessment
+                        <ArrowRight className="ml-2 h-4 w-4" />
+                      </Link>
+                    </Button>
+                  </div>
+                )}
               </div>
             </motion.div>
           </div>
         </div>
       </section>
 
-      {/* Stats Strip */}
+      {/* Commercial Compliance Trust Strip */}
       <section className="relative z-20 -mt-10 container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 rounded-3xl border border-border/60 bg-card/95 p-6 sm:p-8 shadow-soft backdrop-blur-xl">
-          {stats.map((stat, idx) => {
-            const Icon = stat.icon;
-            return (
-              <div
-                key={idx}
-                className="flex items-center gap-4 p-2"
-              >
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-                  <Icon className="h-6 w-6" />
-                </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
-                    {stat.value}
-                  </div>
-                  <div className="text-xs sm:text-sm text-muted-foreground font-medium">
-                    {stat.label}
-                  </div>
-                </div>
+        <div className="rounded-3xl border border-border/60 bg-card/95 p-6 sm:p-8 shadow-soft backdrop-blur-xl space-y-6">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary mb-2">
+                <HardHat className="h-3.5 w-3.5" />
+                <span>Commercial Compliance & Safety</span>
               </div>
-            );
-          })}
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+                Built for Approved Vendor Lists
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {safetyBadges.map((badge) => (
+                <span key={badge} className="rounded-full border border-border/60 bg-muted/40 px-3 py-1.5 text-xs font-semibold text-foreground/85">
+                  {badge}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {complianceStats.map((stat) => {
+              const Icon = stat.icon;
+              return (
+                <div key={stat.label} className="flex items-center gap-4 p-2">
+                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <div>
+                    <div className="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground">
+                      {stat.value}
+                    </div>
+                    <div className="text-xs sm:text-sm text-muted-foreground font-medium">
+                      {stat.label}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="text-xs sm:text-sm text-muted-foreground border-t border-border/50 pt-4">
+            ISNetworld, Avetta, ComplyWorks, ContractorCheck, certificates of insurance, and WCB clearance letters can be coordinated when required by your procurement or property-management process.
+          </p>
         </div>
       </section>
 
@@ -292,15 +419,23 @@ export default function Home() {
                 Complete Indoor Air & Ventilation Solutions
               </h2>
               <p className="text-muted-foreground text-base sm:text-lg">
-                Engineered for homeowners, property managers, and commercial facilities seeking measurable improvements in air quality and system longevity.
+                Engineered for homeowners, property managers, and commercial facilities seeking measurable improvements in air quality, fire safety, and system longevity.
               </p>
             </div>
-            <Button variant="outline" className="rounded-full self-start md:self-auto" asChild>
-              <Link href="/services-quote-form">
-                Compare Services & Pricing
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" className="rounded-full self-start md:self-auto" asChild>
+                <Link href="/services-quote-form">
+                  Residential Pricing
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button className="rounded-full self-start md:self-auto" asChild>
+                <Link href="/commercial-quote">
+                  Commercial Bid
+                  <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-2 gap-6 lg:gap-8">
@@ -351,10 +486,10 @@ export default function Home() {
                       <ArrowRight className="ml-1.5 h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </Link>
                     <Link
-                      href="/services-quote-form"
+                      href={service.title.includes("Air Duct") ? "/commercial-quote" : "/services-quote-form"}
                       className="text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
                     >
-                      Book Now →
+                      {service.title.includes("Air Duct") ? "Commercial Bid →" : "Book Now →"}
                     </Link>
                   </div>
                 </motion.div>
@@ -364,18 +499,77 @@ export default function Home() {
         </div>
       </section>
 
-      {/* How It Works / Process Section */}
+      {/* Commercial Deliverables Section */}
       <section className="py-24 bg-muted/40 border-y border-border/50">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-10 items-start mb-12">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
+                <Factory className="h-3.5 w-3.5" />
+                <span>Commercial Deliverables & Reporting</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
+                Commercial Buyers Need More Than Clean Ducts
+              </h2>
+              <p className="text-muted-foreground text-base sm:text-lg max-w-3xl">
+                Pro-Vent closes out every commercial project with the documentation, scheduling flexibility, and access capability property managers need to satisfy boards, insurers, auditors, and tenants.
+              </p>
+            </div>
+            <div className="lg:col-span-5 lg:justify-self-end">
+              <div className="rounded-3xl border border-primary/20 bg-primary/5 p-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <ShieldCheck className="h-6 w-6 text-primary" />
+                  <h3 className="font-bold text-lg">Procurement-Ready Paperwork</h3>
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">
+                  WCB clearance, liability certificates, safety training records, vendor onboarding details, and close-out reports can be packaged with your commercial quote or completion file.
+                </p>
+                <Button variant="outline" size="sm" className="mt-4 rounded-full" asChild>
+                  <Link href="/commercial-close-out-sample">
+                    View Sample Close-Out Report
+                    <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid md:grid-cols-2 xl:grid-cols-4 gap-6">
+            {commercialDeliverables.map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  className="rounded-3xl border border-border/60 bg-card p-7 shadow-soft"
+                >
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-5">
+                    <Icon className="h-6 w-6" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-3">{item.title}</h3>
+                  <p className="text-muted-foreground text-sm leading-relaxed">{item.description}</p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* How It Works / Process Section */}
+      <section className="py-24 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
               <span>Simple 3-Step Workflow</span>
             </div>
             <h2 className="text-3xl sm:text-4xl font-bold tracking-tight">
-              How Pro-Vent Services Works
+              One Team. Two Clear Quote Paths.
             </h2>
             <p className="text-muted-foreground text-base sm:text-lg">
-              No guesswork, no hidden fees—just straightforward pricing and certified workmanship.
+              Homeowners get instant transparent pricing. Commercial clients get scoped bids, scheduling coordination, and documentation.
             </p>
           </div>
 
@@ -411,7 +605,7 @@ export default function Home() {
       </section>
 
       {/* Why Pro-Vent Split Feature Section */}
-      <section className="py-24 bg-background">
+      <section className="py-24 bg-muted/30 border-y border-border/50">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid lg:grid-cols-12 gap-12 items-center">
             <motion.div
@@ -425,10 +619,10 @@ export default function Home() {
                 <span>The Pro-Vent Standard</span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight leading-tight">
-                Ready for Your Commercial or Residential Space to Feel Rejuvenated?
+                Truck-Mounted Power. Portable HEPA Reach. Commercial-Grade Reporting.
               </h2>
               <p className="text-muted-foreground text-base sm:text-lg leading-relaxed">
-                Our team is trained with highly qualified experts in professional HVAC, boiler, and dryer vent cleaning. When you choose Pro-Vent Services, you get industrial-strength negative pressure vacuums paired with eco-safe BioClean sanitization.
+                Our team pairs high-powered negative pressure equipment with power-whip agitation, commercial portable HEPA units, and eco-safe BioClean sanitization. That means we can service residential furnaces, rooftop units, make-up air units, fan coil and reheat coils, parkade exhausts, commercial kitchen exhaust ducts, high-bay warehouses, and multi-unit condo dryer vents.
               </p>
 
               <div className="grid sm:grid-cols-2 gap-4 pt-2">
@@ -436,11 +630,11 @@ export default function Home() {
                   "Power-Whip Agitation Tools",
                   "Hospital-Grade BioClean",
                   "NADCA-Aligned Protocols",
-                  "Upfront Online Quotes",
+                  "Before / After Close-Out Reports",
                 ].map((point) => (
                   <div
                     key={point}
-                    className="flex items-center gap-3 rounded-xl border border-border/50 bg-muted/30 p-3.5"
+                    className="flex items-center gap-3 rounded-xl border border-border/50 bg-card p-3.5"
                   >
                     <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
                     <span className="text-sm font-semibold">{point}</span>
@@ -450,13 +644,13 @@ export default function Home() {
 
               <div className="flex flex-wrap gap-4 pt-4">
                 <Button size="lg" className="rounded-full" asChild>
-                  <Link href="/services-quote-form">
-                    Get a Quote Today
+                  <Link href="/commercial-quote">
+                    Request Commercial Bid
                     <ArrowRight className="ml-2 h-4 w-4" />
                   </Link>
                 </Button>
                 <Button size="lg" variant="outline" className="rounded-full" asChild>
-                  <Link href="/about">Learn About Our Methods</Link>
+                  <Link href="/services-quote-form">Residential Instant Quote</Link>
                 </Button>
               </div>
             </motion.div>
@@ -496,7 +690,7 @@ export default function Home() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-24 bg-muted/30 border-t border-border/50">
+      <section className="py-24 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-16 space-y-3">
             <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-primary">
@@ -506,14 +700,18 @@ export default function Home() {
               Trusted by Homeowners & Businesses
             </h2>
             <p className="text-muted-foreground">
-              See what our residential and commercial clients have to say about working with Pro-Vent Services.
+              Real feedback from residential and commercial clients who trust Pro-Vent Services.
             </p>
+            <div className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-4 py-2 text-sm font-semibold text-amber-700 dark:text-amber-300">
+              <Star className="h-4 w-4 fill-current" />
+              <span>4.9-star Google rating across 99+ public reviews</span>
+            </div>
           </div>
 
           <div className="grid md:grid-cols-3 gap-8">
             {testimonials.map((testimonial, index) => (
               <motion.div
-                key={index}
+                key={testimonial.author}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
@@ -541,16 +739,20 @@ export default function Home() {
       </section>
 
       {/* Final CTA Section */}
-      <section className="py-20 bg-background">
+      <section className="py-20 bg-muted/30 border-t border-border/50">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-proventblue via-slate-900 to-slate-950 p-10 sm:p-16 text-center text-white shadow-2xl">
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-sky-400/20 via-transparent to-transparent" />
             <div className="relative z-10 max-w-3xl mx-auto space-y-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-sky-200">
+                <Award className="h-4 w-4" />
+                <span>Residential Speed. Commercial Accountability.</span>
+              </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-                Ready to Schedule Your Service?
+                Ready to Schedule Your Service or Commercial Assessment?
               </h2>
               <p className="text-lg sm:text-xl text-slate-200 max-w-2xl mx-auto">
-                Get an instant online quote with live calendar availability or speak directly with our St. Albert & Edmonton service specialists.
+                Get instant residential pricing online, or request a commercial bid built around your building systems, compliance requirements, and preferred service window.
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-4 pt-2">
                 <Button
@@ -559,7 +761,7 @@ export default function Home() {
                   asChild
                 >
                   <Link href="/services-quote-form">
-                    Build Your Instant Quote
+                    Build Residential Quote
                     <ArrowRight className="ml-2 h-5 w-5" />
                   </Link>
                 </Button>
@@ -569,11 +771,17 @@ export default function Home() {
                   className="rounded-full border-white/30 bg-white/10 text-white hover:bg-white hover:text-slate-950 px-8 h-14"
                   asChild
                 >
-                  <a href="tel:780-686-6324">
-                    <Phone className="mr-2 h-5 w-5" />
-                    Call 780-686-6324
-                  </a>
+                  <Link href="/commercial-quote">
+                    <Building2 className="mr-2 h-5 w-5" />
+                    Request Commercial Bid
+                  </Link>
                 </Button>
+              </div>
+              <div className="pt-2">
+                <a href="tel:780-686-6324" className="inline-flex items-center gap-2 text-sm font-semibold text-sky-200 hover:text-white transition-colors">
+                  <Phone className="h-4 w-4" />
+                  Prefer to talk? Call 780-686-6324
+                </a>
               </div>
             </div>
           </div>

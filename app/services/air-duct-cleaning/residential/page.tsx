@@ -54,7 +54,7 @@ export default function ResidentialPage() {
             variants={fadeIn}
             className="text-lg sm:text-xl text-gray-200 max-w-2xl mb-8"
           >
-            Ensure your home&apos;s air quality is at its best with our professional air duct cleaning services.
+            Ensure your home&apos;s air quality is at its best with professional air duct cleaning. Every residential duct cleaning estimate includes unlimited supply and return vents—no vent-count pricing surprises.
           </motion.p>
           <motion.div 
             variants={fadeIn}
@@ -106,8 +106,9 @@ export default function ResidentialPage() {
                 {[
                   "Improve air quality",
                   "Remove dust and allergens",
+                  "Unlimited supply and return vents",
                   "Enhance system efficiency",
-                  "Reduce energy costs"
+                  "No vent-count or environmental fees"
                 ].map((benefit, index) => (
                   <li key={index} className="flex items-center gap-2.5 text-sm font-medium">
                     <CheckCircle2 className="h-5 w-5 text-primary shrink-0" />
@@ -167,6 +168,40 @@ export default function ResidentialPage() {
               </ul>
             </div>
           </motion.div>
+        </motion.div>
+      </motion.section>
+
+      {/* Transparent Package Section */}
+      <motion.section
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        variants={stagger}
+        className="pb-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto"
+      >
+        <motion.div
+          variants={fadeIn}
+          className="rounded-3xl border border-primary/20 bg-primary/5 p-8 sm:p-10"
+        >
+          <div className="grid lg:grid-cols-[1fr_auto] gap-8 items-center">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-primary mb-3">
+                Transparent Residential Pricing
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-bold mb-3">
+                Unlimited Vents Included in Every Home Duct Cleaning
+              </h2>
+              <p className="text-muted-foreground max-w-3xl">
+                Your instant estimate is based on home size and optional services—not surprise vent counts. Residential duct cleaning includes unlimited supply and return vents, main trunk lines, and one residential furnace, with no environmental or dirt-disposal fees.
+              </p>
+            </div>
+            <Button className="rounded-full" size="lg" asChild>
+              <Link href="/services-quote-form">
+                Calculate Instant Quote
+                <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </div>
         </motion.div>
       </motion.section>
 
