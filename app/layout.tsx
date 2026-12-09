@@ -35,10 +35,6 @@ export const metadata: Metadata = {
       "Transparent residential duct cleaning prices and commercial HVAC bids across Edmonton, St. Albert, and surrounding Alberta communities.",
     locale: "en_CA",
   },
-  robots: {
-    index: true,
-    follow: true,
-  },
 };
 
 export default function RootLayout({
