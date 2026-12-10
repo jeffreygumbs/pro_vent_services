@@ -1,0 +1,3 @@
+Contact: mailto:info@proventservices.ca
+Preferred-Languages: en
+Canonical: https://proventservices.ca/.well-known/security.txt
