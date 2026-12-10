@@ -1,9 +1,12 @@
 'use server'
 
+import { verifyTurnstile } from '../security/turnstile';
+import { consumeRateLimit } from '../security/rate-limit';
+
 import { format } from 'date-fns';
 import { randomUUID } from 'crypto';
 import { servicesQuoteSchema, type ServicesQuoteFormData } from '../schemas/services-quote';
-import { getStore, saveStore, type Quote, type Message } from '../portal/store';
+import { mutateStore, type Quote, type Message } from '../portal/store';
 import { findServiceMonsterRouteForSlot, submitServiceMonsterWebLead } from '../service-monster';
 
 function estimateDurationHours(data: ServicesQuoteFormData) {
@@ -69,6 +72,15 @@ const calculatePrice = (data: ServicesQuoteFormData) => {
 
 export async function submitServicesQuote(formData: FormData) {
   try {
+    const rateLimit = await consumeRateLimit({ action: "residential-quote", windowSeconds: 60 * 60, max: 8 });
+    if (!rateLimit.allowed) {
+      return { success: false, error: "Too many quote submissions. Please try again later." };
+    }
+
+    if (!(await verifyTurnstile(formData.get("cf-turnstile-response")))) {
+      return { success: false, error: "Security verification failed. Please try again." };
+    }
+
     const formEntries = Object.fromEntries(formData.entries());
 
     let addressData;
@@ -180,23 +192,23 @@ export async function submitServicesQuote(formData: FormData) {
       status: 'unread',
     };
 
-    const store = await getStore();
     const email = validatedData.email.toLowerCase();
-    const record = store[email] ?? {
-      user: { name: `${validatedData.firstName} ${validatedData.lastName}`, company: validatedData.companyName || '', address: undefined },
-      jobs: [],
-      quotes: [],
-      invoices: [],
-      messages: [],
-    };
-    record.user.name = `${validatedData.firstName} ${validatedData.lastName}`;
-    record.user.company = validatedData.companyName || record.user.company || '';
-    record.user.type = validatedData.companyName ? 'company' : 'individual';
-    record.user.address = addressData;
-    record.quotes.push(quote);
-    record.messages.push(message);
-    store[email] = record;
-    await saveStore(store);
+    await mutateStore((store) => {
+      const record = store[email] ?? {
+        user: { name: `${validatedData.firstName} ${validatedData.lastName}`, company: validatedData.companyName || '', address: undefined },
+        jobs: [],
+        quotes: [],
+        invoices: [],
+        messages: [],
+      };
+      record.user.name = `${validatedData.firstName} ${validatedData.lastName}`;
+      record.user.company = validatedData.companyName || record.user.company || '';
+      record.user.type = validatedData.companyName ? 'company' : 'individual';
+      record.user.address = validatedData.address;
+      record.quotes.push(quote);
+      record.messages.push(message);
+      store[email] = record;
+    });
 
     const leadNote = typeof formEntries.note === 'string'
       ? formEntries.note
@@ -235,7 +247,7 @@ export async function submitServicesQuote(formData: FormData) {
       });
     } catch (error) {
       console.error('ServiceMonster residential lead sync failed:', error);
-      serviceMonsterWarning = error instanceof Error ? error.message : 'ServiceMonster lead sync failed';
+      serviceMonsterWarning = 'Your request was saved, but the CRM sync needs attention.';
     }
 
     return { success: true, pricing, quoteId: quote.id, warning: serviceMonsterWarning };
@@ -243,7 +255,7 @@ export async function submitServicesQuote(formData: FormData) {
     console.error('Error submitting services quote:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to submit quote request',
+      error: 'Failed to submit quote request. Please try again later.',
     };
   }
 }

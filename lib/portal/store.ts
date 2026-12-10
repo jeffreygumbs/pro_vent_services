@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "fs/promises";
 import path from "path";
+import { getSql, usingDatabase } from "@/lib/db";
 
 const DATA_DIR = path.join(process.cwd(), "..", "..", "data");
 const PORTAL_FILE = path.join(DATA_DIR, "portal.json");
@@ -76,8 +77,17 @@ export type Address = {
   country?: string;
 };
 
+export type PortalUserProfile = {
+  name: string;
+  company: string;
+  phone?: string;
+  stripeCustomerId?: string;
+  address?: Address;
+  type?: "individual" | "company";
+};
+
 export type DashboardData = {
-  user: { name: string; company: string; phone?: string; address?: Address; type?: "individual" | "company" };
+  user: PortalUserProfile;
   stats: {
     totalJobs: number;
     activeQuotes: number;
@@ -90,7 +100,7 @@ export type DashboardData = {
 };
 
 export type PortalRecord = {
-  user: { name: string; company: string; phone?: string; address?: Address; type?: "individual" | "company" };
+  user: PortalUserProfile;
   jobs: Job[];
   quotes: Quote[];
   invoices: Invoice[];
@@ -98,6 +108,15 @@ export type PortalRecord = {
 };
 
 export type PortalStore = Record<string, PortalRecord>;
+
+type PortalRow = {
+  email: string;
+  user: PortalUserProfile;
+  jobs: Job[];
+  quotes: Quote[];
+  invoices: Invoice[];
+  messages: Message[];
+};
 
 const defaultRecord = (email: string): PortalRecord => ({
   user: {
@@ -112,65 +131,167 @@ const defaultRecord = (email: string): PortalRecord => ({
   messages: [],
 });
 
-async function ensureStore(): Promise<PortalStore> {
-  try {
-    await mkdir(DATA_DIR, { recursive: true });
-  } catch {
-    // ignore
-  }
+function normalizeEmail(email: string) {
+  return email.trim().toLowerCase();
+}
 
+function normalizeRecord(record: Partial<PortalRecord> | undefined, email: string): PortalRecord {
+  const fallback = defaultRecord(email);
+  return {
+    user: { ...fallback.user, ...(record?.user || {}) },
+    jobs: Array.isArray(record?.jobs) ? record.jobs : [],
+    quotes: Array.isArray(record?.quotes) ? record.quotes : [],
+    invoices: Array.isArray(record?.invoices) ? record.invoices : [],
+    messages: Array.isArray(record?.messages) ? record.messages : [],
+  };
+}
+
+async function readFileStore(): Promise<PortalStore> {
+  await mkdir(DATA_DIR, { recursive: true }).catch(() => undefined);
   try {
     const content = await readFile(PORTAL_FILE, "utf-8");
-    return JSON.parse(content || "{}") as PortalStore;
+    const parsed = JSON.parse(content || "{}") as PortalStore;
+    return Object.fromEntries(
+      Object.entries(parsed).map(([email, record]) => [normalizeEmail(email), normalizeRecord(record, email)]),
+    );
   } catch {
-    const seed: PortalStore = {
-      "user@example.com": {
-        user: { name: "Demo Client", company: "Johnson Family Residence" },
-        jobs: [
-          { id: "JOB-1024", service: "Commercial Air Duct Cleaning", location: "Downtown Office", date: "Oct 24, 2026", status: "scheduled" },
-          { id: "JOB-1022", service: "HVAC System Sanitizing", location: "Main Building", date: "Oct 18, 2026", status: "in-progress" },
-          { id: "JOB-1019", service: "Dryer Vent Cleaning", location: "Laundry Room", date: "Sep 30, 2026", status: "completed" },
-          { id: "JOB-1015", service: "Boiler Maintenance", location: "Basement", date: "Sep 12, 2026", status: "completed" },
-          { id: "JOB-1008", service: "Residential Duct Cleaning", location: "123 Maple Dr", date: "Aug 28, 2026", status: "completed" },
-          { id: "JOB-1003", service: "Furnace Inspection", location: "Main Floor", date: "Aug 05, 2026", status: "completed" },
-        ],
-        quotes: [
-          { id: "Q-2409", service: "Exhaust Hood Cleaning", property: "Downtown Restaurant", amount: 1840, status: "pending" },
-          { id: "Q-2405", service: "UV Light Installation", property: "Main Office", amount: 975, status: "approved" },
-          { id: "Q-2401", service: "High Dusting", property: "Warehouse", amount: 2200, status: "declined" },
-          { id: "Q-2398", service: "Annual HVAC Service", property: "Home", amount: 650, status: "approved" },
-          { id: "Q-2392", service: "Antimicrobial Fogging", property: "Main Office", amount: 450, status: "approved" },
-        ],
-        invoices: [
-          { id: "INV-3314", service: "Boiler Maintenance", date: "Sep 12, 2026", amount: 425, status: "paid" },
-          { id: "INV-3312", service: "Dryer Vent Cleaning", date: "Sep 30, 2026", amount: 275, status: "pending" },
-          { id: "INV-3309", service: "HVAC System Sanitizing", date: "Oct 18, 2026", amount: 890, status: "pending" },
-          { id: "INV-3301", service: "Residential Duct Cleaning", date: "Aug 28, 2026", amount: 650, status: "paid" },
-        ],
-        messages: [
-          { id: "MSG-42", from: "Marco", subject: "Schedule Update", text: "Your service has been rescheduled to next Tuesday at 9 AM.", time: "2h ago", status: "unread" },
-          { id: "MSG-41", from: "Pro-Vent Team", subject: "Quote Approved", text: "Quote Q-2405 has been approved. We will reach out to book installation.", time: "1d ago", status: "read" },
-          { id: "MSG-40", from: "Billing", subject: "Payment Reminder", text: "Invoice INV-3312 is due on Nov 1.", time: "2d ago", status: "unread" },
-          { id: "MSG-39", from: "Marco", subject: "Service Complete", text: "Your dryer vent cleaning is complete. Let us know if you have any questions.", time: "5d ago", status: "read" },
-        ],
-      },
-    };
-    await writeFile(PORTAL_FILE, JSON.stringify(seed, null, 2));
-    return seed;
+    return {};
   }
 }
 
-async function getRecord(email: string): Promise<PortalRecord> {
-  const store = await ensureStore();
-  return store[email.toLowerCase()] ?? defaultRecord(email);
+async function writeFileStore(store: PortalStore) {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("File persistence is not available in production; configure DATABASE_URL");
+  }
+  await mkdir(DATA_DIR, { recursive: true }).catch(() => undefined);
+  await writeFile(PORTAL_FILE, JSON.stringify(store, null, 2));
+}
+
+function rowsToStore(rows: PortalRow[]): PortalStore {
+  return Object.fromEntries(
+    rows.map((row) => [
+      normalizeEmail(row.email),
+      normalizeRecord(
+        {
+          user: row.user,
+          jobs: row.jobs,
+          quotes: row.quotes,
+          invoices: row.invoices,
+          messages: row.messages,
+        },
+        row.email,
+      ),
+    ]),
+  );
+}
+
+async function readDatabaseStore(): Promise<PortalStore> {
+  const sql = getSql();
+  if (!sql) return readFileStore();
+
+  const rows = await sql<PortalRow[]>`
+    select email, "user", jobs, quotes, invoices, messages
+    from portal_records
+  `;
+  return rowsToStore(rows);
+}
+
+async function writeDatabaseStore(store: PortalStore) {
+  const sql = getSql();
+  if (!sql) return writeFileStore(store);
+
+  for (const [email, record] of Object.entries(store)) {
+    const normalized = normalizeRecord(record, email);
+    await sql`
+      insert into portal_records (email, "user", jobs, quotes, invoices, messages, updated_at)
+      values (
+        ${normalizeEmail(email)},
+        ${JSON.stringify(normalized.user)}::jsonb,
+        ${JSON.stringify(normalized.jobs)}::jsonb,
+        ${JSON.stringify(normalized.quotes)}::jsonb,
+        ${JSON.stringify(normalized.invoices)}::jsonb,
+        ${JSON.stringify(normalized.messages)}::jsonb,
+        now()
+      )
+      on conflict (email) do update set
+        "user" = excluded."user",
+        jobs = excluded.jobs,
+        quotes = excluded.quotes,
+        invoices = excluded.invoices,
+        messages = excluded.messages,
+        updated_at = now()
+    `;
+  }
 }
 
 export async function getStore(): Promise<PortalStore> {
-  return ensureStore();
+  if (usingDatabase()) return readDatabaseStore();
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("DATABASE_URL must be configured in production");
+  }
+  return readFileStore();
+}
+
+export async function mutateStore<T>(mutator: (store: PortalStore) => T | Promise<T>): Promise<T> {
+  const sql = getSql();
+
+  if (!sql) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("DATABASE_URL must be configured in production");
+    }
+    const store = await readFileStore();
+    const result = await mutator(store);
+    await writeFileStore(store);
+    return result;
+  }
+
+  const transactionResult = await sql.begin(async (tx) => {
+    await tx`select pg_advisory_xact_lock(hashtext('provent_portal_store'))`;
+    const rows = await tx<PortalRow[]>`
+      select email, "user", jobs, quotes, invoices, messages
+      from portal_records
+    `;
+    const store = rowsToStore(rows);
+    const result = await mutator(store);
+
+    for (const [email, record] of Object.entries(store)) {
+      const normalized = normalizeRecord(record, email);
+      await tx`
+        insert into portal_records (email, "user", jobs, quotes, invoices, messages, updated_at)
+        values (
+          ${normalizeEmail(email)},
+          ${JSON.stringify(normalized.user)}::jsonb,
+          ${JSON.stringify(normalized.jobs)}::jsonb,
+          ${JSON.stringify(normalized.quotes)}::jsonb,
+          ${JSON.stringify(normalized.invoices)}::jsonb,
+          ${JSON.stringify(normalized.messages)}::jsonb,
+          now()
+        )
+        on conflict (email) do update set
+          "user" = excluded."user",
+          jobs = excluded.jobs,
+          quotes = excluded.quotes,
+          invoices = excluded.invoices,
+          messages = excluded.messages,
+          updated_at = now()
+      `;
+    }
+
+    return result;
+  }) as unknown as T;
+
+  return transactionResult;
 }
 
 export async function saveStore(store: PortalStore): Promise<void> {
-  await writeFile(PORTAL_FILE, JSON.stringify(store, null, 2));
+  if (usingDatabase()) return writeDatabaseStore(store);
+  return writeFileStore(store);
+}
+
+async function getRecord(email: string): Promise<PortalRecord> {
+  const key = normalizeEmail(email);
+  const store = await getStore();
+  return store[key] ?? defaultRecord(key);
 }
 
 export async function getDashboard(email: string): Promise<DashboardData> {
@@ -212,39 +333,56 @@ export async function getMessages(email: string): Promise<Message[]> {
   return record.messages ?? [];
 }
 
-export async function addMessage(email: string, message: Message): Promise<void> {
-  const store = await getStore();
-  const key = email.toLowerCase();
-  const record = store[key] ?? {
+function emptyRecord(email: string): PortalRecord {
+  return {
     user: { name: "", company: "" },
     jobs: [],
     quotes: [],
     invoices: [],
     messages: [],
   };
-  record.messages.push(message);
-  store[key] = record;
-  await saveStore(store);
+}
+
+export async function addMessage(email: string, message: Message): Promise<void> {
+  const key = normalizeEmail(email);
+  await mutateStore((store) => {
+    const record = store[key] ?? emptyRecord(key);
+    record.messages.push(message);
+    store[key] = record;
+  });
 }
 
 export async function approveQuote(email: string, quoteId: string): Promise<Quote | null> {
-  const store = await getStore();
-  const record = store[email.toLowerCase()] ?? defaultRecord(email);
-  const quote = record.quotes.find((q) => q.id === quoteId);
-  if (!quote || quote.status !== "pending") return null;
-  if (quote.id.startsWith("CQ-") && quote.amount === 0) return null;
-  quote.status = "approved";
-  store[email.toLowerCase()] = record;
-  await saveStore(store);
-  return quote;
+  const key = normalizeEmail(email);
+  return mutateStore((store) => {
+    const record = store[key] ?? defaultRecord(key);
+    const quote = record.quotes.find((q) => q.id === quoteId);
+    if (!quote || quote.status !== "pending") return null;
+    if (quote.id.startsWith("CQ-") && quote.amount === 0) return null;
+    quote.status = "approved";
+    store[key] = record;
+    return quote;
+  });
+}
+
+export async function revertQuoteApproval(email: string, quoteId: string): Promise<void> {
+  const key = normalizeEmail(email);
+  await mutateStore((store) => {
+    const record = store[key];
+    const quote = record?.quotes.find((q) => q.id === quoteId);
+    if (quote?.status === "approved") {
+      quote.status = "pending";
+    }
+  });
 }
 
 export async function addInvoice(email: string, invoice: Invoice): Promise<void> {
-  const store = await getStore();
-  const record = store[email.toLowerCase()] ?? defaultRecord(email);
-  record.invoices.push(invoice);
-  store[email.toLowerCase()] = record;
-  await saveStore(store);
+  const key = normalizeEmail(email);
+  await mutateStore((store) => {
+    const record = store[key] ?? defaultRecord(key);
+    record.invoices.push(invoice);
+    store[key] = record;
+  });
 }
 
 export async function getUserProfile(email: string): Promise<PortalRecord["user"]> {
@@ -256,9 +394,10 @@ export async function updateUserProfile(
   email: string,
   updates: Partial<PortalRecord["user"]>
 ): Promise<void> {
-  const store = await getStore();
-  const record = store[email.toLowerCase()] ?? defaultRecord(email);
-  record.user = { ...record.user, ...updates };
-  store[email.toLowerCase()] = record;
-  await saveStore(store);
+  const key = normalizeEmail(email);
+  await mutateStore((store) => {
+    const record = store[key] ?? defaultRecord(key);
+    record.user = { ...record.user, ...updates };
+    store[key] = record;
+  });
 }

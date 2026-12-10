@@ -1,4 +1,5 @@
 "use client";
+import { TurnstileField, resetTurnstileWidgets } from "@/components/security/turnstile";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -52,6 +53,8 @@ export default function ContactForm() {
         variant: "destructive",
       });
       setFormState({ status: "error" });
+    } finally {
+      resetTurnstileWidgets();
     }
   }
 
@@ -165,6 +168,7 @@ export default function ContactForm() {
           />
         </div>
 
+        <TurnstileField />
         <Button
           type="submit"
           size="lg"

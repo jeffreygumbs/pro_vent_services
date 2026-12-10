@@ -1,9 +1,12 @@
 'use server'
 
+import { verifyTurnstile } from '../security/turnstile';
+import { consumeRateLimit } from '../security/rate-limit';
+
 import { randomUUID } from 'crypto';
 import { Resend } from 'resend';
 import { commercialQuoteSchema, type CommercialQuoteFormData } from '../schemas/commercial-quote';
-import { getStore, saveStore, type Quote, type Message } from '../portal/store';
+import { mutateStore, type Quote, type Message } from '../portal/store';
 import { submitServiceMonsterWebLead } from '../service-monster';
 
 const PROVENT_EMAIL = 'info@proventservices.ca';
@@ -29,7 +32,7 @@ function formatCommercialNote(data: CommercialQuoteFormData) {
 }
 
 async function sendCommercialNotificationEmail(data: CommercialQuoteFormData, note: string, quoteId: string) {
-  if (!process.env.RESEND_API_KEY) {
+  if (!process.env.RESEND_API_KEY || (process.env.NODE_ENV === "production" && (!process.env.RESEND_FROM_EMAIL || process.env.RESEND_FROM_EMAIL === "onboarding@resend.dev"))) {
     return { attempted: false, success: false, error: 'Resend API key is not configured' };
   }
 
@@ -50,6 +53,15 @@ async function sendCommercialNotificationEmail(data: CommercialQuoteFormData, no
 
 export async function submitCommercialQuote(formData: FormData) {
   try {
+    const rateLimit = await consumeRateLimit({ action: "commercial-quote", windowSeconds: 60 * 60, max: 6 });
+    if (!rateLimit.allowed) {
+      return { success: false, error: "Too many quote submissions. Please try again later." };
+    }
+
+    if (!(await verifyTurnstile(formData.get("cf-turnstile-response")))) {
+      return { success: false, error: "Security verification failed. Please try again." };
+    }
+
     const formEntries = Object.fromEntries(formData.entries());
     let addressData: unknown = {};
 
@@ -106,27 +118,27 @@ export async function submitCommercialQuote(formData: FormData) {
       status: 'unread',
     };
 
-    const store = await getStore();
     const email = validatedData.email.toLowerCase();
-    const record = store[email] ?? {
-      user: { name: `${validatedData.firstName} ${validatedData.lastName}`, company: validatedData.companyName, address: undefined, type: 'company' as const },
-      jobs: [],
-      quotes: [],
-      invoices: [],
-      messages: [],
-    };
-    record.user.name = `${validatedData.firstName} ${validatedData.lastName}`;
-    record.user.company = validatedData.companyName;
-    record.user.type = 'company';
-    record.user.phone = validatedData.phone;
-    record.user.address = {
-      ...validatedData.address,
-      country: validatedData.address.country || 'Canada',
-    };
-    record.quotes.push(quote);
-    record.messages.push(message);
-    store[email] = record;
-    await saveStore(store);
+    await mutateStore((store) => {
+      const record = store[email] ?? {
+        user: { name: `${validatedData.firstName} ${validatedData.lastName}`, company: validatedData.companyName, address: undefined, type: 'company' as const },
+        jobs: [],
+        quotes: [],
+        invoices: [],
+        messages: [],
+      };
+      record.user.name = `${validatedData.firstName} ${validatedData.lastName}`;
+      record.user.company = validatedData.companyName;
+      record.user.type = 'company';
+      record.user.phone = validatedData.phone;
+      record.user.address = {
+        ...validatedData.address,
+        country: validatedData.address.country || 'Canada',
+      };
+      record.quotes.push(quote);
+      record.messages.push(message);
+      store[email] = record;
+    });
 
     const deliveryWarnings: string[] = [];
 
@@ -149,7 +161,7 @@ export async function submitCommercialQuote(formData: FormData) {
         notifyClient: false,
       });
     } catch (error) {
-      deliveryWarnings.push(error instanceof Error ? error.message : 'ServiceMonster lead sync failed');
+      deliveryWarnings.push('Your request was saved, but the CRM sync needs attention.');
     }
 
     try {
@@ -159,7 +171,7 @@ export async function submitCommercialQuote(formData: FormData) {
       }
     } catch (error) {
       console.error('Commercial quote notification delivery failed:', error);
-      deliveryWarnings.push(error instanceof Error ? error.message : 'Commercial quote email notification failed');
+      deliveryWarnings.push('Your request was saved, but one or more notification channels need attention.');
     }
 
     return {
@@ -171,7 +183,7 @@ export async function submitCommercialQuote(formData: FormData) {
     console.error('Error submitting commercial quote:', error);
     return {
       success: false,
-      error: error instanceof Error ? error.message : 'Failed to submit commercial quote request',
+      error: 'Failed to submit commercial quote request. Please try again later.',
     };
   }
 }

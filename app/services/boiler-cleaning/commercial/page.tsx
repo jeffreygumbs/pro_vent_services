@@ -43,7 +43,6 @@ const benefits = [
   "Extended equipment life",
   "Minimized downtime",
   "Compliance with regulations",
-  "24/7 emergency support",
   "Customized maintenance plans",
   "Detailed documentation",
 ];

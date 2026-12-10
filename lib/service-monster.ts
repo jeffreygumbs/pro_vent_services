@@ -53,12 +53,17 @@ function getServiceMonsterConfig() {
     .replace('api.servicemonster.com', 'api.servicemonster.net')
     .replace('api.service-monster.com', 'api.servicemonster.net');
 
+  const dryRun = process.env.SERVICEMONSTER_DRY_RUN === 'true';
+  if (process.env.NODE_ENV === 'production' && dryRun) {
+    throw new Error('SERVICEMONSTER_DRY_RUN must not be enabled in production');
+  }
+
   return {
     username,
     password,
     baseUrl,
     timeoutMs: Number.parseInt(process.env.SERVICEMONSTER_TIMEOUT_MS || '15000', 10) || 15000,
-    dryRun: process.env.SERVICEMONSTER_DRY_RUN === 'true',
+    dryRun,
   };
 }
 

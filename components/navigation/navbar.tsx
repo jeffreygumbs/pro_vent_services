@@ -63,7 +63,7 @@ const services = [
     title: "System Sanitizing",
     href: "/services/system-sanitizing",
     icon: ShieldCheck,
-    description: "Hospital-grade BioClean & UV-C light air purification.",
+    description: "BioClean antimicrobial treatment & UV-C light air purification.",
     subServices: [
       { title: "UV Light Treatment", href: "/services/system-sanitizing/uv-light" },
       { title: "Antimicrobial Treatment", href: "/services/system-sanitizing/antimicrobial" },
@@ -75,7 +75,16 @@ const services = [
 const navLinkBase =
   "group inline-flex h-10 w-max items-center justify-center rounded-full bg-transparent px-4 py-2 text-sm font-medium tracking-wide text-foreground/80 transition-all duration-200 hover:bg-primary/10 hover:text-primary focus:bg-primary/10 focus:text-primary focus:outline-none disabled:pointer-events-none disabled:opacity-50 data-[active]:bg-primary/10 data-[active]:text-primary data-[state=open]:bg-primary/10 data-[state=open]:text-primary";
 
-const clientPortalUrl = process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL;
+function productionSafePortalUrl(value: string | undefined) {
+  if (!value) return undefined;
+  const normalized = value.trim().replace(/\/$/, "");
+  if (process.env.NODE_ENV === "production" && !normalized.startsWith("https://")) {
+    return undefined;
+  }
+  return normalized || undefined;
+}
+
+const clientPortalUrl = productionSafePortalUrl(process.env.NEXT_PUBLIC_CLIENT_PORTAL_URL);
 
 export function Navbar() {
   const pathname = usePathname();

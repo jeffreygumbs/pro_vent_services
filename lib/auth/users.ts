@@ -1,21 +1,16 @@
-import { randomUUID } from "crypto";
-import { mkdir, readFile, writeFile } from "fs/promises";
+import { mkdir, readFile } from "fs/promises";
 import path from "path";
-import bcrypt from "bcryptjs";
+import { getSql, usingDatabase } from "@/lib/db";
 
 const DATA_DIR = path.join(process.cwd(), "..", "..", "data");
 const USERS_FILE = path.join(DATA_DIR, "users.json");
 
-const ADMIN_EMAIL = "admin@provent.com";
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "proventadmin";
-const ADMIN_HASH = bcrypt.hashSync(ADMIN_PASSWORD, 10);
-
 export type User = {
   id: string;
   email: string;
-  passwordHash: string;
   name: string;
   role?: string;
+  passwordHash?: string;
 };
 
 export type CreateUserInput = {
@@ -25,82 +20,47 @@ export type CreateUserInput = {
   role?: string;
 };
 
-async function ensureFile(): Promise<User[]> {
-  try {
-    await mkdir(DATA_DIR, { recursive: true });
-  } catch {
-    // ignore
+async function readDevelopmentUsers(): Promise<User[]> {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("File-backed users are not available in production; configure DATABASE_URL");
   }
-
+  await mkdir(DATA_DIR, { recursive: true }).catch(() => undefined);
   try {
     const content = await readFile(USERS_FILE, "utf-8");
-    const users = JSON.parse(content || "[]") as User[];
-
-    const existingAdmin = users.find(
-      (u) => u.email.toLowerCase() === ADMIN_EMAIL.toLowerCase()
-    );
-
-    if (!existingAdmin) {
-      users.push({
-        id: "admin",
-        email: ADMIN_EMAIL,
-        passwordHash: ADMIN_HASH,
-        name: "Pro-Vent Admin",
-        role: "admin",
-      });
-      await writeFile(USERS_FILE, JSON.stringify(users, null, 2));
-    } else if (!bcrypt.compareSync(ADMIN_PASSWORD, existingAdmin.passwordHash)) {
-      existingAdmin.passwordHash = ADMIN_HASH;
-      await writeFile(USERS_FILE, JSON.stringify(users, null, 2));
-    }
-
-    return users;
+    return JSON.parse(content || "[]") as User[];
   } catch {
-    const seed: User[] = [
-      {
-        id: "1",
-        email: "user@example.com",
-        passwordHash: bcrypt.hashSync("password", 10),
-        name: "Demo Client",
-        role: "client",
-      },
-      {
-        id: "admin",
-        email: ADMIN_EMAIL,
-        passwordHash: ADMIN_HASH,
-        name: "Pro-Vent Admin",
-        role: "admin",
-      },
-    ];
-    await writeFile(USERS_FILE, JSON.stringify(seed, null, 2));
-    return seed;
+    return [];
   }
 }
 
 export async function getUsers(): Promise<User[]> {
-  return ensureFile();
+  const sql = getSql();
+  if (sql) {
+    return sql<User[]>`
+      select id, email, name, role
+      from "user"
+      order by created_at asc
+    `;
+  }
+  return readDevelopmentUsers();
 }
 
 export async function findUserByEmail(email: string): Promise<User | null> {
-  const users = await getUsers();
+  const sql = getSql();
+  if (sql) {
+    const rows = await sql<User[]>`
+      select id, email, name, role
+      from "user"
+      where lower(email) = lower(${email})
+      limit 1
+    `;
+    return rows[0] ?? null;
+  }
+
+  const users = await readDevelopmentUsers();
   return users.find((u) => u.email.toLowerCase() === email.toLowerCase()) ?? null;
 }
 
-export async function createUser(input: CreateUserInput): Promise<User> {
-  const users = await getUsers();
-  if (users.some((u) => u.email.toLowerCase() === input.email.toLowerCase())) {
-    throw new Error("An account with this email already exists");
-  }
-
-  const user: User = {
-    id: randomUUID(),
-    email: input.email,
-    name: input.name,
-    passwordHash: bcrypt.hashSync(input.password, 10),
-    role: input.role ?? "client",
-  };
-
-  users.push(user);
-  await writeFile(USERS_FILE, JSON.stringify(users, null, 2));
-  return user;
+export async function createUser(): Promise<User> {
+  throw new Error("Direct user creation is disabled. Use the Better Auth sign-up flow.");
 }

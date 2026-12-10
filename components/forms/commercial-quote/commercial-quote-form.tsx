@@ -1,4 +1,5 @@
 "use client";
+import { TurnstileField, resetTurnstileWidgets } from "@/components/security/turnstile";
 
 import { useState } from "react";
 import { useForm, type Resolver } from "react-hook-form";
@@ -145,6 +146,7 @@ export function CommercialQuoteForm() {
       console.error("Error submitting commercial quote:", error);
       toast.error(error instanceof Error ? error.message : "Failed to submit form");
     } finally {
+      resetTurnstileWidgets();
       setIsLoading(false);
     }
   }
@@ -658,7 +660,8 @@ export function CommercialQuoteForm() {
                   </a>
                 </div>
 
-                <Button
+                <TurnstileField />
+        <Button
                   type="submit"
                   size="lg"
                   disabled={isLoading}

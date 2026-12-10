@@ -13,7 +13,11 @@ function loadDotEnv(filePath) {
   return env;
 }
 
-const env = { ...loadDotEnv(path.join(process.cwd(), '.env')), ...process.env };
+const env = {
+  ...loadDotEnv(path.join(process.cwd(), '..', '..', '.env')),
+  ...loadDotEnv(path.join(process.cwd(), '.env')),
+  ...process.env,
+};
 const username = env.API_SERVICEMONSTER_USERNAME || env.SERVICEMONSTER_API_USERNAME;
 const password = env.API_SERVICEMONSTER_PASSWORD || env.SERVICEMONSTER_API_PASSWORD;
 const baseUrl = (env.SERVICEMONSTER_API_URL || env.API_SERVICEMONSTER_URL || 'https://api.servicemonster.net')
@@ -25,6 +29,53 @@ const baseUrl = (env.SERVICEMONSTER_API_URL || env.API_SERVICEMONSTER_URL || 'ht
 let failures = 0;
 
 console.log('Integration verification');
+
+
+function checkRequired(name, { productionOnly = false } = {}) {
+  if (productionOnly && process.env.NODE_ENV !== 'production') return;
+  if (!env[name]) {
+    failures += 1;
+    console.error(`✗ Configuration: ${name} missing`);
+  } else {
+    console.log(`✓ Configuration: ${name} present`);
+  }
+}
+
+function checkWarn(name, message) {
+  if (!env[name]) console.warn(`⚠ ${message || `${name} missing`}`);
+  else console.log(`✓ Configuration: ${name} present`);
+}
+
+checkRequired('DATABASE_URL');
+checkRequired('BETTER_AUTH_SECRET');
+checkRequired('NEXT_PUBLIC_TURNSTILE_SITE_KEY', { productionOnly: true });
+checkRequired('TURNSTILE_SECRET_KEY', { productionOnly: true });
+checkRequired('RESEND_API_KEY', { productionOnly: true });
+checkRequired('RESEND_FROM_EMAIL', { productionOnly: true });
+checkWarn('NEXT_PUBLIC_CLIENT_PORTAL_URL', 'Public portal link will be hidden until NEXT_PUBLIC_CLIENT_PORTAL_URL is configured');
+checkRequired('RATE_LIMIT_SALT', { productionOnly: true });
+
+if (env.BETTER_AUTH_URL && process.env.NODE_ENV === 'production' && !env.BETTER_AUTH_URL.startsWith('https://')) {
+  failures += 1;
+  console.error('✗ Configuration: BETTER_AUTH_URL must use HTTPS in production');
+}
+if (env.NEXT_PUBLIC_SITE_URL && process.env.NODE_ENV === 'production' && !env.NEXT_PUBLIC_SITE_URL.startsWith('https://')) {
+  failures += 1;
+  console.error('✗ Configuration: NEXT_PUBLIC_SITE_URL must use HTTPS in production');
+}
+if (env.NEXT_PUBLIC_CLIENT_PORTAL_URL && process.env.NODE_ENV === 'production' && !env.NEXT_PUBLIC_CLIENT_PORTAL_URL.startsWith('https://')) {
+  failures += 1;
+  console.error('✗ Configuration: NEXT_PUBLIC_CLIENT_PORTAL_URL must use HTTPS in production');
+}
+
+if (process.env.NODE_ENV === 'production' && env.BETTER_AUTH_SECRET && env.BETTER_AUTH_SECRET.length < 32) {
+  failures += 1;
+  console.error('✗ Configuration: BETTER_AUTH_SECRET must be at least 32 characters in production');
+}
+if (process.env.NODE_ENV === 'production' && env.RESEND_FROM_EMAIL === 'onboarding@resend.dev') {
+  failures += 1;
+  console.error('✗ Configuration: RESEND_FROM_EMAIL must be a verified production sender, not the Resend onboarding sender');
+}
 
 if (!username || !password) {
   failures += 1;
@@ -86,7 +137,34 @@ if (!env.RESEND_FROM_EMAIL || env.RESEND_FROM_EMAIL === 'onboarding@resend.dev')
 }
 
 if (env.SERVICEMONSTER_DRY_RUN === 'true') {
-  console.warn('⚠ ServiceMonster: dry-run mode enabled; website leads will not be created in ServiceMonster');
+  if (process.env.NODE_ENV === 'production') {
+    failures += 1;
+    console.error('✗ ServiceMonster: dry-run mode must not be enabled in production');
+  } else {
+    console.warn('⚠ ServiceMonster: dry-run mode enabled; website leads will not be created in ServiceMonster');
+  }
+}
+
+
+if (!env.STRIPE_SECRET_KEY) {
+  if (process.env.NODE_ENV === 'production') {
+    failures += 1;
+    console.error('✗ Stripe: STRIPE_SECRET_KEY missing');
+  } else {
+    console.warn('⚠ Stripe: STRIPE_SECRET_KEY missing; client quote approval cannot create hosted invoices in production');
+  }
+} else {
+  console.log('✓ Stripe: secret key present');
+}
+if (!env.STRIPE_WEBHOOK_SECRET) {
+  if (process.env.NODE_ENV === 'production') {
+    failures += 1;
+    console.error('✗ Stripe: STRIPE_WEBHOOK_SECRET missing');
+  } else {
+    console.warn('⚠ Stripe: STRIPE_WEBHOOK_SECRET missing; invoice payment status will not synchronize');
+  }
+} else {
+  console.log('✓ Stripe: webhook secret present');
 }
 
 if (failures > 0) process.exit(1);

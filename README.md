@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Pro-Vent Services Website
 
-## Getting Started
+Production marketing website and quote-intake application for Pro-Vent Services. In the full monorepo, this workspace also contains shared authentication, database, ServiceMonster, security, and portal-store code used by the client and management portals.
 
-First, run the development server:
+## Commands
 
 ```bash
+npm install
+npm run typecheck
+npm run build
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+From the monorepo root, use:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+bun install
+bun run typecheck
+bun run build:all
+bun run verify:integrations
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Production configuration
 
-## Learn More
+Required production configuration is documented in `DEPLOYMENT.md` at the monorepo root. At minimum, the marketing deployment requires PostgreSQL, ServiceMonster credentials, Resend, Turnstile, a rate-limit salt, and the production canonical site URL.
 
-To learn more about Next.js, take a look at the following resources:
+Do not commit `.env` files or the legacy local `data/` directory. Production persistence uses PostgreSQL; local JSON files are development fallback data only.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Security notes
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Public contact and quote forms are protected by Cloudflare Turnstile and database-backed rate limiting.
+- The staging/client-review host is noindexed through `proxy.ts`; `proventservices.ca` is the intended production host.
+- ServiceMonster credentials must remain server-side secrets.
+- Run `npm audit --omit=dev` before release and keep Next.js patched.

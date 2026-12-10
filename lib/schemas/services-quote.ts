@@ -33,24 +33,24 @@ export const servicesQuoteSchema = z.object({
   systemSanitizer: z.string()
     .transform(val => val === "undefined" ? "No" : val)
     .pipe(z.enum(["Yes", "No"])),
-  additionalNotes: z.string().optional(),
+  additionalNotes: z.string().max(2000).optional(),
   preferredDate1: z.date(),
   preferredDate2: z.date().optional(),
-  preferredTime2: z.string().optional(),
+  preferredTime2: z.string().max(40).optional(),
   preferredDate3: z.date().optional(),
-  preferredTime3: z.string().optional(),
-  firstName: z.string().min(2),
-  lastName: z.string().min(2),
-  companyName: z.string().optional(),
-  email: z.string().email(),
+  preferredTime3: z.string().max(40).optional(),
+  firstName: z.string().trim().min(2).max(80),
+  lastName: z.string().trim().min(2).max(80),
+  companyName: z.string().trim().max(120).optional(),
+  email: z.string().trim().email().max(254),
   phone: z.string().regex(/^(\d{3}-\d{3}-\d{4}|\d{10})$/),
   address: z.object({
-    street: z.string(),
-    street2: z.string().optional(),
-    city: z.string(),
-    province: z.string(),
-    postalCode: z.string(),
-    country: z.string()
+    street: z.string().trim().min(3).max(120),
+    street2: z.string().trim().max(120).optional(),
+    city: z.string().trim().min(2).max(80),
+    province: z.string().trim().min(2).max(80),
+    postalCode: z.string().trim().min(5).max(16),
+    country: z.string().trim().max(80)
   })
 });
 

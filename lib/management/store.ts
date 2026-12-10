@@ -7,7 +7,7 @@ import {
   getInvoices,
   getMessages,
   getStore,
-  saveStore,
+  mutateStore,
   type Job,
   type Quote,
   type Invoice,
@@ -185,85 +185,102 @@ export async function getAllMessages(): Promise<ManagementMessage[]> {
 }
 
 export async function updateJobStatus(jobId: string, status: Job["status"]): Promise<void> {
-  const store = await getStore();
-  for (const record of Object.values(store)) {
-    const job = record.jobs.find((j) => j.id === jobId);
-    if (job) {
-      job.status = status;
-      await saveStore(store);
-      return;
+  const updated = await mutateStore((store) => {
+    for (const record of Object.values(store)) {
+      const job = record.jobs.find((j) => j.id === jobId);
+      if (job) {
+        job.status = status;
+        return true;
+      }
     }
-  }
-  throw new Error("Job not found");
+    return false;
+  });
+  if (!updated) throw new Error("Job not found");
 }
 
 export async function updateQuoteStatus(quoteId: string, status: Quote["status"]): Promise<void> {
-  const store = await getStore();
-  for (const record of Object.values(store)) {
-    const quote = record.quotes.find((q) => q.id === quoteId);
-    if (quote) {
-      quote.status = status;
-      await saveStore(store);
-      return;
+  const updated = await mutateStore((store) => {
+    for (const record of Object.values(store)) {
+      const quote = record.quotes.find((q) => q.id === quoteId);
+      if (quote) {
+        quote.status = status;
+        return true;
+      }
     }
-  }
-  throw new Error("Quote not found");
+    return false;
+  });
+  if (!updated) throw new Error("Quote not found");
 }
 
 export async function updateInvoiceStatus(invoiceId: string, status: Invoice["status"]): Promise<void> {
-  const store = await getStore();
-  for (const record of Object.values(store)) {
-    const invoice = record.invoices.find((i) => i.id === invoiceId);
-    if (invoice) {
-      invoice.status = status;
-      await saveStore(store);
-      return;
+  const updated = await mutateStore((store) => {
+    for (const record of Object.values(store)) {
+      const invoice = record.invoices.find((i) => i.id === invoiceId);
+      if (invoice) {
+        invoice.status = status;
+        return true;
+      }
     }
-  }
-  throw new Error("Invoice not found");
+    return false;
+  });
+  if (!updated) throw new Error("Invoice not found");
+}
+
+export async function updateInvoiceStatusByStripeId(stripeInvoiceId: string, status: Invoice["status"]): Promise<boolean> {
+  return mutateStore((store) => {
+    for (const record of Object.values(store)) {
+      const invoice = record.invoices.find((i) => i.stripeInvoiceId === stripeInvoiceId);
+      if (invoice) {
+        invoice.status = status;
+        return true;
+      }
+    }
+    return false;
+  });
 }
 
 export async function createQuote(clientEmail: string, quote: Omit<Quote, "id"> & { id?: string }): Promise<void> {
-  const store = await getStore();
   const email = clientEmail.toLowerCase();
-  const record = store[email] ?? {
-    user: { name: "", company: "" },
-    jobs: [],
-    quotes: [],
-    invoices: [],
-    messages: [],
-  };
-  const id = quote.id ?? `Q-${randomUUID().slice(0, 8).toUpperCase()}`;
-  record.quotes.push({ ...quote, id });
-  store[email] = record;
-  await saveStore(store);
+  await mutateStore((store) => {
+    const record = store[email] ?? {
+      user: { name: "", company: "" },
+      jobs: [],
+      quotes: [],
+      invoices: [],
+      messages: [],
+    };
+    const id = quote.id ?? `Q-${randomUUID().slice(0, 8).toUpperCase()}`;
+    record.quotes.push({ ...quote, id });
+    store[email] = record;
+  });
 }
 
 export async function createInvoice(clientEmail: string, invoice: Omit<Invoice, "id"> & { id?: string }): Promise<void> {
-  const store = await getStore();
   const email = clientEmail.toLowerCase();
-  const record = store[email] ?? {
-    user: { name: "", company: "" },
-    jobs: [],
-    quotes: [],
-    invoices: [],
-    messages: [],
-  };
-  const id = invoice.id ?? `INV-${randomUUID().slice(0, 8).toUpperCase()}`;
-  record.invoices.push({ ...invoice, id });
-  store[email] = record;
-  await saveStore(store);
+  await mutateStore((store) => {
+    const record = store[email] ?? {
+      user: { name: "", company: "" },
+      jobs: [],
+      quotes: [],
+      invoices: [],
+      messages: [],
+    };
+    const id = invoice.id ?? `INV-${randomUUID().slice(0, 8).toUpperCase()}`;
+    record.invoices.push({ ...invoice, id });
+    store[email] = record;
+  });
 }
 
 export async function updateMessageStatus(messageId: string, status: Message["status"]): Promise<void> {
-  const store = await getStore();
-  for (const record of Object.values(store)) {
-    const message = record.messages.find((m) => m.id === messageId);
-    if (message) {
-      message.status = status;
-      await saveStore(store);
-      return;
+  const updated = await mutateStore((store) => {
+    for (const record of Object.values(store)) {
+      const message = record.messages.find((m) => m.id === messageId);
+      if (message) {
+        message.status = status;
+        return true;
+      }
     }
-  }
-  throw new Error("Message not found");
+    return false;
+  });
+  if (!updated) throw new Error("Message not found");
 }

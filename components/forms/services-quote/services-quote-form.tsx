@@ -1,4 +1,5 @@
 "use client";
+import { TurnstileField, resetTurnstileWidgets } from "@/components/security/turnstile";
 
 import Link from "next/link";
 import { useForm, type Resolver } from "react-hook-form";
@@ -324,6 +325,7 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
       console.error("Error submitting form:", error);
       toast.error(error instanceof Error ? error.message : "Failed to submit form");
     } finally {
+      resetTurnstileWidgets();
       setIsLoading(false);
     }
   }
@@ -1088,7 +1090,8 @@ export function ServicesQuoteForm({ onSuccess }: { onSuccess?: () => void }) {
                   </div>
                 </div>
 
-                <Button
+                <TurnstileField />
+        <Button
                   type="submit"
                   size="lg"
                   disabled={isLoading || isCheckingAvailability}

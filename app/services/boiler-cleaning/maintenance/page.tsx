@@ -37,7 +37,6 @@ const maintenancePlans = [
       "Deep cleaning service",
       "Complete system analysis",
       "Priority scheduling",
-      "24/7 emergency support",
       "20% discount on repairs",
       "Extended warranty coverage",
       "Preventive maintenance",
