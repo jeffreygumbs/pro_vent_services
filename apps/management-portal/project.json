@@ -1,0 +1,63 @@
+{
+  "name": "management-portal",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "apps/management-portal",
+  "projectType": "application",
+  "targets": {
+    "build": {
+      "executor": "@nx/next:build",
+      "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
+      "options": {
+        "outputPath": "dist/apps/management-portal"
+      },
+      "configurations": {
+        "development": {
+          "outputPath": "dist/apps/management-portal"
+        },
+        "production": {}
+      }
+    },
+    "serve": {
+      "executor": "@nx/next:server",
+      "defaultConfiguration": "development",
+      "options": {
+        "buildTarget": "management-portal:build",
+        "dev": true,
+        "port": 4202
+      },
+      "configurations": {
+        "development": {
+          "buildTarget": "management-portal:build:development",
+          "dev": true,
+          "port": 4202
+        },
+        "production": {
+          "buildTarget": "management-portal:build:production",
+          "dev": false,
+          "port": 4202
+        }
+      }
+    },
+    "start": {
+      "executor": "@nx/next:start",
+      "defaultConfiguration": "production",
+      "options": {
+        "buildTarget": "management-portal:build"
+      },
+      "configurations": {
+        "production": {
+          "buildTarget": "management-portal:build:production"
+        }
+      }
+    },
+    "lint": {
+      "executor": "@nx/linter:eslint",
+      "outputs": ["{options.outputFile}"],
+      "options": {
+        "lintFilePatterns": ["apps/management-portal/**/*.{ts,tsx,js,jsx}"]
+      }
+    }
+  },
+  "tags": []
+}

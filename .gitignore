@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Local development data
+data/
+
+# Build output
+.next/
+dist/
+build/
+out/
+
+# Nx/cache artifacts
+.nx/
+
+# Runtime/deployment metadata
+.vercel/
+
+# OS/editor artifacts
+.DS_Store
+*.tsbuildinfo
+
+# Agent/tool-local rules
+.windsurfrules
+.cursorrules
