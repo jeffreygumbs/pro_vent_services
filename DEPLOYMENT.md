@@ -165,6 +165,29 @@ Copy the webhook signing secret into `STRIPE_WEBHOOK_SECRET` on the client porta
 - Canonical metadata points to `https://proventservices.ca`.
 - Do not remove staging protection until the production DNS and canonical domain are live.
 
+## Production launch date and DNS cutover
+
+Target public launch date: **2027-01-01**.
+
+The production domains have been assigned to the Vercel projects, but DNS is still controlled at the external DNS provider (currently Hostinger-style `dns-parking.com` nameservers). Do not change the apex records early unless an early public cutover is acceptable. To cut over DNS, create/update these records at the DNS provider:
+
+| DNS record | Type | Value |
+| --- | --- | --- |
+| `@` / `proventservices.ca` | `A` | `216.198.79.1` |
+| `@` / `proventservices.ca` | `A` | `64.29.17.1` |
+| `www` | `CNAME` | `6b3a8d0cd12c00e6.vercel-dns-017.com.` |
+| `portal` | `CNAME` | `fc47d129d1a6fa50.vercel-dns-017.com.` |
+| `manage` | `CNAME` | `c65a73893a0db4ed.vercel-dns-017.com.` |
+
+Remove conflicting Hostinger/CDN records for the same names. After DNS propagates, verify with:
+
+```bash
+npx vercel domains verify proventservices.ca
+npx vercel domains verify www.proventservices.ca
+npx vercel domains verify portal.proventservices.ca
+npx vercel domains verify manage.proventservices.ca
+```
+
 ## Production launch checklist
 
 1. Create a fresh production PostgreSQL database and run `bun run db:migrate`.
