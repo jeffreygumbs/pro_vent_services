@@ -17,6 +17,7 @@
     "sharedGlobals": [
       "{workspaceRoot}/package.json",
       "{workspaceRoot}/bun.lock",
+      "{workspaceRoot}/package-lock.json",
       "{workspaceRoot}/apps/provent/package.json",
       "{workspaceRoot}/apps/provent/lib/**/*"
     ]

@@ -25,6 +25,8 @@ The monorepo root must be version-controlled for a reproducible portal deploymen
 
 Use a production database and production secrets. Do not copy development `.env` files into a production deployment.
 
+Local generated secret files `.env.production.marketing`, `.env.production.client`, `.env.production.management`, and `.env.production.admin` are intentionally ignored by Git. They contain generated random auth/rate-limit/admin secrets and copied local service credentials where available. Before deployment, replace every `PASTE_...` placeholder with the corresponding production service value, then upload the values to the appropriate Vercel project. Do not commit or print these files.
+
 | Variable | Marketing site | Client portal | Management portal | Notes |
 | --- | --- | --- | --- | --- |
 | `DATABASE_URL` | required | required | required | PostgreSQL connection string. Use the same production database for all three apps. |
@@ -98,8 +100,8 @@ Useful focused checks:
 
 ```bash
 npm run build --prefix apps/provent
-npx nx run client-portal:build:production
-npx nx run management-portal:build:production
+npx nx run client-portal:build
+npx nx run management-portal:build
 npm audit --omit=dev --prefix apps/provent
 bun run audit:production
 ```
@@ -121,12 +123,26 @@ Use the platform-assigned public port/reverse proxy in real deployments rather t
 Deploy three separate HTTPS applications:
 
 1. Marketing site: `proventservices.ca`
-2. Client portal: a separate HTTPS host/subdomain
-3. Management portal: a separate HTTPS host/subdomain
+2. Client portal: `portal.proventservices.ca`
+3. Management portal: `manage.proventservices.ca`
 
 The portals import shared code from `apps/provent`, so build them from the monorepo rather than treating each portal directory as a standalone repository.
 
 Set each app's environment variables independently. In particular, do not reuse the same `BETTER_AUTH_URL` for both portals; it must match the origin of the app being deployed.
+
+### Vercel project settings
+
+Create three Vercel projects connected to the same monorepo. Set the project root directories as follows:
+
+| Project | Root directory | Production domain |
+| --- | --- | --- |
+| Marketing site | `apps/provent` | `proventservices.ca` |
+| Client portal | `apps/client-portal` | `portal.proventservices.ca` |
+| Management portal | `apps/management-portal` | `manage.proventservices.ca` |
+
+Each app directory contains a `vercel.json` with the required framework, install command, and build command. The portal install commands run `npm ci` at the monorepo root because portals compile shared code against the root dependency tree. The root `package-lock.json` is therefore required for reproducible Vercel builds even though Bun remains the local package-manager workflow.
+
+When importing the projects, keep Vercel's default monorepo behavior that includes source files outside each root directory. The portals require `apps/provent/lib` and `apps/provent/components` to be present during the build.
 
 ## Stripe webhook setup
 

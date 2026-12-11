@@ -6,6 +6,15 @@
   "targets": {
     "serve": {
       "executor": "nx:run-commands",
+      "continuous": true,
+      "options": {
+        "command": "bun --watch src/index.ts",
+        "cwd": "apps/api"
+      }
+    },
+    "dev": {
+      "executor": "nx:run-commands",
+      "continuous": true,
       "options": {
         "command": "bun --watch src/index.ts",
         "cwd": "apps/api"

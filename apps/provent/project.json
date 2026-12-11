@@ -3,58 +3,34 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/provent",
   "projectType": "application",
+  "tags": [],
   "targets": {
-    "build": {
-      "executor": "@nx/next:build",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
+    "dev": {
+      "executor": "nx:run-commands",
+      "continuous": true,
       "options": {
-        "outputPath": "dist/apps/provent"
-      },
-      "configurations": {
-        "development": {
-          "outputPath": "dist/apps/provent"
-        },
-        "production": {}
+        "command": "next dev --port 3000",
+        "cwd": "apps/provent"
       }
     },
     "serve": {
-      "executor": "@nx/next:server",
-      "defaultConfiguration": "development",
+      "executor": "nx:run-commands",
+      "continuous": true,
       "options": {
-        "buildTarget": "provent:build",
-        "dev": true
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "provent:build:development",
-          "dev": true
-        },
-        "production": {
-          "buildTarget": "provent:build:production",
-          "dev": false
-        }
+        "command": "next dev --port 3000",
+        "cwd": "apps/provent"
       }
     },
     "start": {
-      "executor": "@nx/next:start",
-      "defaultConfiguration": "production",
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "dependsOn": [
+        "build"
+      ],
       "options": {
-        "buildTarget": "provent:build"
-      },
-      "configurations": {
-        "production": {
-          "buildTarget": "provent:build:production"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/provent/**/*.{ts,tsx,js,jsx}"]
+        "command": "next start --port 3000",
+        "cwd": "apps/provent"
       }
     }
-  },
-  "tags": []
+  }
 }

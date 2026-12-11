@@ -3,61 +3,34 @@
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "apps/client-portal",
   "projectType": "application",
+  "tags": [],
   "targets": {
-    "build": {
-      "executor": "@nx/next:build",
-      "outputs": ["{options.outputPath}"],
-      "defaultConfiguration": "production",
+    "dev": {
+      "executor": "nx:run-commands",
+      "continuous": true,
       "options": {
-        "outputPath": "dist/apps/client-portal"
-      },
-      "configurations": {
-        "development": {
-          "outputPath": "dist/apps/client-portal"
-        },
-        "production": {}
+        "command": "next dev --port 4201",
+        "cwd": "apps/client-portal"
       }
     },
     "serve": {
-      "executor": "@nx/next:server",
-      "defaultConfiguration": "development",
+      "executor": "nx:run-commands",
+      "continuous": true,
       "options": {
-        "buildTarget": "client-portal:build",
-        "dev": true,
-        "port": 4201
-      },
-      "configurations": {
-        "development": {
-          "buildTarget": "client-portal:build:development",
-          "dev": true,
-          "port": 4201
-        },
-        "production": {
-          "buildTarget": "client-portal:build:production",
-          "dev": false,
-          "port": 4201
-        }
+        "command": "next dev --port 4201",
+        "cwd": "apps/client-portal"
       }
     },
     "start": {
-      "executor": "@nx/next:start",
-      "defaultConfiguration": "production",
+      "executor": "nx:run-commands",
+      "continuous": true,
+      "dependsOn": [
+        "build"
+      ],
       "options": {
-        "buildTarget": "client-portal:build"
-      },
-      "configurations": {
-        "production": {
-          "buildTarget": "client-portal:build:production"
-        }
-      }
-    },
-    "lint": {
-      "executor": "@nx/linter:eslint",
-      "outputs": ["{options.outputFile}"],
-      "options": {
-        "lintFilePatterns": ["apps/client-portal/**/*.{ts,tsx,js,jsx}"]
+        "command": "next start --port 4201",
+        "cwd": "apps/client-portal"
       }
     }
-  },
-  "tags": []
+  }
 }
